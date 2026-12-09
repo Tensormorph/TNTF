@@ -3,7 +3,7 @@
 <!--
 A non-normative overview of the TNTF 0.1 draft (Tensor Nodes Transmission
 Format), set as an 8-page poster in the layout of the TGTF 0.3 Reference
-Guide (../../tgtf/tgtf-reference-guide). Source of truth: the TNTF master
+Guide (../TGTF/tgtf-reference-guide). Source of truth: the TNTF master
 design document, version 0.1 (draft), in DesignDoc/.
 -->
 
@@ -96,7 +96,7 @@ Proposed (open question 2): while the canonical hash equals **base.canon**, the 
 ### Further resources
 
 - Specification: TNTF master design document, version 0.1 (draft), in DesignDoc
-- Companion: the TGTF 0.3 Reference Guide, in tgtf/tgtf-reference-guide
+- Companion: the TGTF 0.3 Reference Guide, in TGTF/tgtf-reference-guide
 - Houdini pages that the spec cites (section 2.3), at [https://www.sidefx.com/docs/](https://www.sidefx.com/docs/):
   [networks](https://www.sidefx.com/docs/houdini/network/index.html),
   [flags](https://www.sidefx.com/docs/houdini/network/flags.html),

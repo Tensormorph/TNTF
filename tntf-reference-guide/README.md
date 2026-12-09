@@ -1,7 +1,7 @@
 # TNTF 0.1 Reference Guide in LaTeX
 
 An 8-page poster quick reference for the TNTF 0.1 draft (Tensor Nodes Transmission Format). It follows the layout
-of the TGTF 0.3 Reference Guide in `../../tgtf/tgtf-reference-guide`. The guide is non-normative. The source of truth
+of the TGTF 0.3 Reference Guide in `../../TGTF/tgtf-reference-guide`. The guide is non-normative. The source of truth
 is the TNTF master design document, version 0.1 (draft), in `DesignDoc/`. The built PDF is
 `tntf01-reference-guide.pdf`.
 
@@ -105,7 +105,7 @@ computed when it is applied: (F ∘ ε) ∘ ε⁻¹ = F,
 
 To edit text, change the lines inside a `txt` block. Line breaks are explicit, so a longer line just becomes
 longer. Check that it still fits its panel with the TGTF guide's checker:
-`python3 -I ../../tgtf/tgtf-reference-guide/widthcheck.py pages/page*.tex` measures every `txt` and `json` line with
+`python3 -I ../../TGTF/tgtf-reference-guide/widthcheck.py pages/page*.tex` measures every `txt` and `json` line with
 the real font metrics and lists each line that leaves its panel (it needs `fonttools`). It does not see two columns
 of one table running into each other, so look at the page as well. To move a block, change its `(x,y)`.
 

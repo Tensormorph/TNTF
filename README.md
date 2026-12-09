@@ -1,7 +1,7 @@
 # TNTF: JSON structure and concept maps
 
 This folder holds `tntf-reference-guide/`, an 8-page LaTeX/TikZ quick reference for TNTF 0.1. It uses the poster
-layout of the TGTF 0.3 guide in `../tgtf/tgtf-reference-guide/`, with its own text, colours and figures.
+layout of the TGTF 0.3 guide in `../TGTF/tgtf-reference-guide/`, with its own text, colours and figures.
 
 This note explains what TNTF is and how its JSON is structured. It maps each TNTF concept onto its counterparts in
 glTF 2.0, in TGTF and in Houdini, and it records how far the prototype implements the spec. The guide was planned from
