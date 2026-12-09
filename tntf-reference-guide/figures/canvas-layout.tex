@@ -1,0 +1,48 @@
+%% ---------------------------------------------------------------------
+%%  canvas-layout (page 7, right column): the root network 0 under its
+%%  layout record of 17.6: direction RIGHT, one pin (node 3 "blocks" at
+%%  x 240, y 0), and the display mark on node 6 "logits" (13.4, a mark
+%%  that is EXPERIMENTAL IDEA).  Every other position is computed, a
+%%  layered layout in model order (13.1); the figure places the layers
+%%  by hand and claims no coordinate for them.  c_eps feeds the bound
+%%  slot eps of both instances (17.6 bind, not inputs), so it is wired
+%%  twice, and a bound slot is drawn like an input socket.  The dashed
+%%  frame and the reroute dot are illustrations only: demo.tntf has
+%%  "frames": [] and "reroutes": [] (13.3).  The dot sits on the wire
+%%  into input 1 of node 6 (W to logits), which a reroute's to and
+%%  port can name; on a bind wire it would name a slot instead.
+%% ---------------------------------------------------------------------
+\begin{scope}
+  \panel{cLayoutSub}(304.6,142)(579.1,258)
+  % direction
+  \node[lbl,anchor=base west] at (310,157) {direction: RIGHT};
+  \draw[fig arrow] (384,154) -- (414,154);
+  % nodes of network 0
+  \cnode[id=x0,w=30,cat=catIo](310,190){X\_0}
+  \cnode[id=ce,w=34,cat=catSource,out=c](306,226){c\_eps}
+  \cnode[id=bk,w=46,h=24,cat=catStruct,type={Block × 2},ins={d,c}](358,186){blocks}
+  \cnode[id=lf,w=32,cat=catStruct,ins={d,c}](428,190){ln\_f}
+  \cnode[id=w,w=20,cat=catSource,out=c](434,222){W}
+  \cnode[id=lg,w=40,cat=catMm,ins={d,c},style={draw=heatNeg,line width=1.6bp}](476,190){logits}
+  \cnode[id=mo,w=40,cat=catIo,ins={d},out=n](530,190){output}
+  % wires; W reaches logits through a reroute dot (illustration)
+  \wire(x0-out)(bk-in1)
+  \wire(ce-out)(bk-in2)
+  \wire(bk-out)(lf-in1)
+  \draw[wire] (ce-out) -- (406,233);
+  \wire(406,233)(lf-in2)
+  \wire(lf-out)(lg-in1)
+  \wire(w-out)(465,214.2)
+  \wire(465,214.2)(lg-in2)
+  \filldraw[fill=black!70,draw=black!85,line width=0.5bp] (465,214.2) circle[radius=2.4bp];
+  \wire(lg-out)(mo-in1)
+  % the pin of node 3
+  \filldraw[fill=cRed,draw=black!80,line width=0.5bp] (358,186) circle[radius=2.6bp];
+  \node[lbl,anchor=base] at (381,181) {pinned: x 240, y 0};
+  % the display mark on node 6
+  \node[lbl,anchor=base,text=heatNeg,font=\bfseries\tgfont{8.24}] at (496,214) {display};
+  % a frame (illustration)
+  \draw[black!55,line width=0.8bp,dashed,rounded corners=3bp] (422,174) rectangle (522,244);
+  \node[glbl,anchor=base west] at (452,184) {frame *};
+  \node[glbl,anchor=base west] at (469,227) {reroute *};
+\end{scope}

@@ -1,0 +1,249 @@
+%% =====================================================================
+%%  Page 1 -- TNTF at a glance  (collections, concepts, the file set)
+%%  Coordinates: points from the top-left corner of the page (see sty).
+%% =====================================================================
+\begin{refpage}{1}
+
+%% ------------------------------------------------------------ panels
+\panel{cPanel}(15.2,119.5)(297.2,627.8)     % left column
+\panel{cPanel}(300.9,23)(582.8,627.8)       % right column
+\panel{cStrip}(15.2,631.5)(582.8,776.2)     % bottom strip
+\panel{white}(18.9,635.2)(460.4,702)        %   further resources
+\panel{white}(18.9,705.7)(460.4,772.4)      %   logo and credit
+\panel{white}(464.1,635.2)(579.1,772.4)     %   version
+
+%% ============================================================ title
+\begin{txt}[size=24,color=white](21.5,54.5)
+TNTF at a glance
+\end{txt}
+\tntficon{238}{31}{1.2}
+\begin{txt}[size=13,color=white](21.9,84)
+The Tensor Nodes Transmission
+Format on eight pages
+\end{txt}
+
+% "Draft 0.1" star burst
+\filldraw[fill=starYellow,draw=black,line width=0.74bp]
+  plot[samples at={0,...,23},variable=\t]
+    ({271+ifthenelse(mod(\t,2)==0,21,14.5)*cos(15*\t)},
+     {96+ifthenelse(mod(\t,2)==0,21,14.5)*sin(15*\t)}) -- cycle;
+\begin{scope}[every node/.style={anchor=base,rotate=-14,
+                                 inner sep=0pt,font=\bfseries}]
+  \node at (269.5,94)  {\tgfont{8.24}Draft};
+  \node at (271.5,105.5) {\tgfont{10.3}0.1};
+\end{scope}
+
+%% ===================================================== left column
+\begin{txt}(20.8,135)
+\textbf{TNTF} is a JSON manifest that stores the
+networks of TensorNodes: a model's whole
+computation graph as an editable node network,
+and the Morph networks that change its tensors.
+The file is the recipe: nodes, fields, wires and
+layout, never a computed value.
+\end{txt}
+
+\begin{txt}(20.8,221)
+The collections form four layers. A reference
+never points from data to the network, nor from
+the network to presentation or evaluation:
+\end{txt}
+
+% the collections, in the colours of their layer
+\panel{cAxis}    (18.9,257)(293.5,284)
+\panel{cSource}  (18.9,287.5)(293.5,314.5)
+\panel{cStore}   (18.9,318)(293.5,345)
+\panel{cDef}     (18.9,348.5)(293.5,375.5)
+\panel{cNetwork} (18.9,379)(293.5,406)
+\panel{cNode}    (18.9,409.5)(293.5,436.5)
+\panel{cLayout}  (18.9,440)(293.5,467)
+\panel{cDerived} (18.9,470.5)(293.5,497.5)
+
+\begin{txt}(25,268)
+\textbf{axes, bindings}
+ Named axes, and extents for the symbolic ones
+\end{txt}
+\begin{txt}(25,298.5)
+\textbf{sources}
+ The safetensors files that hold the bytes
+\end{txt}
+\begin{txt}(25,329)
+\textbf{stores}
+ Places that serve other model revisions
+\end{txt}
+\begin{txt}(25,359.5)
+\textbf{types, defs}
+ Node types, and bodies stored once for reuse
+\end{txt}
+\begin{txt}(25,390)
+\textbf{networks}
+ Editable graphs, each with a context, an owner
+\end{txt}
+\begin{txt}(25,420.5)
+\textbf{nodes}
+ Operations with their fields, wires and flags
+\end{txt}
+\begin{txt}(25,451)
+\textbf{layouts}
+ The canvas: pins, frames, reroutes, marks
+\end{txt}
+\begin{txt}(25,481.5)
+\textbf{derived, comps}
+ Results tracked by recipe hash; comps reserved
+\end{txt}
+% layer tags
+\begin{scope}[every node/.style={anchor=base east,inner sep=0pt,
+                                 text=cLabelGray,font=\tgfont{8.24}}]
+  \foreach \y in {268,298.5,329}       {\node at (288.5,\y) {data};}
+  \foreach \y in {359.5,390,420.5}     {\node at (288.5,\y) {network};}
+  \node at (288.5,451)   {presentation};
+  \node at (288.5,481.5) {evaluation};
+\end{scope}
+
+\begin{txt}(20.8,516)
+Records carry integer \textbf{ids} from one counter,
+\textbf{asset.nextId}. A reference holds an id, never
+an array position. One body node seen through
+instances and repeats is an \textbf{occurrence}:
+\end{txt}
+\begin{json}[size=10.3](26,577)
+{|"at"|: [5, [6, 0], 9], |"node"|: 31}
+\end{json}
+% what each step of "at" means (spec 3.3)
+\begin{scope}[line width=0.8bp,draw=cDarkGray]
+  \draw (75.4,581) -- ++(0,3) -- ++(6.2,0) -- ++(0,-3);
+  \draw (93.9,581) -- ++(0,3) -- ++(31,0) -- ++(0,-3);
+  \draw (143.4,581) -- ++(0,3) -- ++(6.2,0) -- ++(0,-3);
+  \draw (217.6,581) -- ++(0,3) -- ++(12.4,0) -- ++(0,-3);
+\end{scope}
+\begin{scope}[every node/.style={lbl,anchor=base}]
+  \node at (78.5,594)  {instance 5};
+  \node at (109.4,605) {member 0 of repeat 6};
+  \node at (146.5,594) {instance 9};
+  \node at (223.8,594) {body node 31};
+\end{scope}
+\begin{txt}[size=8.24,color=cLabelGray](26,620)
+an at path, read from the root inward
+\end{txt}
+
+%% ============================================ right column: Concepts
+\begin{txt}[size=14.42,font=\bfseries](306.6,37.7)
+Concepts
+\end{txt}
+\begin{txt}(305.8,52.9)
+The arrows show which collection a reference
+field of each record points to:
+\end{txt}
+
+% concept graph: \conceptnode{colour}(x,y){label}, pills 58 x 22.2
+\conceptnode{cComp}    (377,76) {comp}
+\conceptnode{cLayout}  (306,116){layout}
+\conceptnode{cNetwork} (377,116){network}
+\conceptnode{cDef}     (448,116){def}
+\conceptnode{white}    (519,136){library}
+\conceptnode{cNode}    (377,156){node}
+\conceptnode{cType}    (448,156){type}
+\conceptnode{cDerived} (306,196){derived}
+\conceptnode{cSource}  (377,196){source}
+\conceptnode{cStore}   (448,196){store}
+\conceptnode{cAxis}    (341.5,236){binding}
+
+\begin{scope}[graph arrow]
+  \draw (406,98.2)   -- (406,117.9);       % comp     -> network
+  \draw (359.8,135)  -- (391.5,157.4);     % layout   -> node (pins)
+  \draw (359.8,199.2)-- (391.5,176.8);     % derived  -> node (of)
+\end{scope}
+\begin{scope}[short arrow]
+  \draw (364,127.1)  -- (378.5,127.1);     % layout   -> network
+  \draw (402,138.2)  -- (402,157.6);       % network  -> node (owner)
+  \draw (414,156)    -- (414,136.6);       % node     -> network
+  \draw (433.1,121.6)-- (449.6,121.6);     % network  -> def (owner)
+  \draw (449.9,132.6)-- (433.4,132.6);     % def      -> network (body)
+  \draw (430.8,159.3)-- (452.3,135);       % node     -> def
+  \draw (435,167.1)  -- (449.5,167.1);     % node     -> type
+  \draw (501.8,135)  -- (523.3,139.3);     % def      -> library
+  \draw (501.8,159.3)-- (523.3,155);       % type     -> library
+  \draw (406,178.2)  -- (406,197.6);       % node     -> source
+  \draw (430.8,175)  -- (452.3,199.2);     % node     -> store
+  \draw (364,207.1)  -- (378.5,207.1);     % derived  -> source
+  \draw (342,218.2)  -- (352,237.4);       % derived  -> binding
+  \draw (396,218.2)  -- (388,237.4);       % source   -> binding
+  \draw (378.9,161.5) .. controls (355,154) and (355,180)
+                      .. (378.9,172.7);    % node     -> node
+\end{scope}
+\begin{scope}[every node/.style={glbl}]
+  \node[anchor=base east] at (356,170) {inputs, at};
+  \node[anchor=base east] at (372,151) {pins};
+  \node[anchor=base east] at (372,190) {of};
+\end{scope}
+
+\begin{txt}(305.8,276)
+Colours give the layer; white is none. Between
+layers, arrows point toward data only. Inside
+the network layer, references go both ways.
+\end{txt}
+
+%% ============================== right column: TNTF, TGTF, safetensors
+\begin{txt}[size=12.36,font=\bfseries](305.3,330)
+TNTF, TGTF and safetensors
+\end{txt}
+\begin{txt}(305.8,346)
+A network is raised into TNTF and lowered into
+TGTF. Both bind the same safetensors keys, and
+neither holds a weight byte:
+\end{txt}
+\input{figures/file-relations}
+
+\panel{codegray}(304.6,498)(579.1,545)
+\begin{json}(308.6,508)
+|"asset"|: {|"format"|: "tntf", |"version"|: "0.1",
+  |"kind"|: "document", |"model"|: {...}, |"nextId"|: ...,
+  |"base"|: {|"kind"|: "tgtf", |"uri"|: "model.tgtf",
+           |"sha256"|: "...", |"canon"|: "..."}}
+\end{json}
+\begin{txt}(305.8,562)
+Proposed (open question 2): while the canonical
+hash equals \textbf{base.canon}, the file is an unedited
+raise. Once they differ, TNTF owns the graph, and
+a TGTF lowered from it is a build product.
+\end{txt}
+
+%% ====================================================== bottom strip
+\begin{txt}[font=\bfseries](27.2,651.8)
+Further resources
+\end{txt}
+\begin{txt}[size=8.24,skip=10.6](27.9,665.5)
+Specification: TNTF master design document, version 0.1 (draft), in DesignDoc
+Companion: the TGTF 0.3 Reference Guide, in tgtf/tgtf-reference-guide
+Houdini pages that the spec cites (section 2.3), at \href{https://www.sidefx.com/docs/}{\link{https://www.sidefx.com/docs/}}:
+\href{https://www.sidefx.com/docs/houdini/network/index.html}{\link{networks}},  \href{https://www.sidefx.com/docs/houdini/network/flags.html}{\link{flags}},  \href{https://www.sidefx.com/docs/houdini/network/organize.html}{\link{organizing}},  \href{https://www.sidefx.com/docs/hdk/_h_d_k__op_basics__overview__cooking.html}{\link{cooking}},  \href{https://www.sidefx.com/docs/houdini/assets/namespaces.html}{\link{asset namespaces}},  \href{https://www.sidefx.com/docs/houdini/assets/edit.html}{\link{editing assets}},  \href{https://www.sidefx.com/docs/houdini/solaris/about_lops.html}{\link{LOPs}},  \href{https://www.sidefx.com/docs/houdini/basics/takes.html}{\link{takes}}
+\end{txt}
+
+\tmlogo{26}{710}{58}
+\begin{txt}[size=14.42,font=\bfseries](96,729)
+Tensormorph
+\end{txt}
+\begin{txt}[size=8.24,skip=10.6](96,746)
+The page layout follows the glTF 2.0 API Reference Guide
+by Marco Hutter. glTF is a trademark of the Khronos Group Inc.
+\end{txt}
+
+\begin{txt}[font=\bfseries,align=center](521.6,654)
+Version 0.1a
+\end{txt}
+\begin{txt}[size=8.24,align=center](521.6,667)
+for the TNTF 0.1 draft
+\end{txt}
+\begin{txt}[size=8.24,align=center,color=cLabelGray](521.6,679.5)
+name: open question 1
+\end{txt}
+\begin{txt}[size=8.24,align=center](521.6,692)
+This overview is
+non-normative!
+\end{txt}
+\tntficon{502.4}{722}{0.8}
+\begin{txt}[size=8.24,align=center](521.6,762)
+© 2026 Tensormorph
+\end{txt}
+
+\end{refpage}

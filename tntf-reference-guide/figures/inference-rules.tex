@@ -1,0 +1,35 @@
+%% ---------------------------------------------------------------------
+%%  inference-rules (page 2, right column): rules E, R and C (5.6) on
+%%  named axes.  E and R are body nodes 15 "centered" and 14 "mean_" of
+%%  def 0 under A1 = D (17.1); C is node 6 "logits" (17.3).  Axes are
+%%  matched by name, never by position.
+%% ---------------------------------------------------------------------
+\begin{scope}
+  \newcommand\rulerow[3]{% {y}{rule}{node}
+    \node[anchor=base west,inner sep=0pt,font=\bfseries\tgfont{10.3}] at (309,#1+9) {#2};
+    \node[mlbl,anchor=base west] at (328,#1+9) {#3};}
+  % E: centered = x - mean_, [B,T] is a subsequence of [B,T,D]
+  \rulerow{540}{E}{centered}
+  \axchip[axB](380,540){B}\axchip[axT](393,540){T}\axchip[axD](406,540){D}
+  \node[anchor=base,inner sep=0pt,font=\tgfont{10.3}] at (424,549) {−};
+  \axchip[axB](431,540){B}\axchip[axT](444,540){T}
+  \draw[fig arrow] (461,546) -- (476,546);
+  \axchip[axB](480,540){B}\axchip[axT](493,540){T}\axchip[axD](506,540){D}
+  \node[glbl,anchor=base west] at (524,549) {subsequence};
+  % R: mean_ = mean(x, axis A1), A1 = D
+  \rulerow{562}{R}{mean\_}
+  \axchip[axB](380,562){B}\axchip[axT](393,562){T}\axchip[axD](406,562){D}
+  \node[anchor=base,inner sep=0pt,font=\tgfont{10.3}] at (424,571) {−};
+  \axchip[axD](431,562){D}
+  \draw[fig arrow] (461,568) -- (476,568);
+  \axchip[axB](480,562){B}\axchip[axT](493,562){T}
+  \node[glbl,anchor=base west] at (524,571) {axis A1 = D};
+  % C: logits = Xf . W over D
+  \rulerow{584}{C}{logits}
+  \axchip[axB](380,584){B}\axchip[axT](393,584){T}\axchip[axD](406,584){D}
+  \node[anchor=base,inner sep=0pt,font=\tgfont{10.3}] at (424,593) {·};
+  \axchip[axD](431,584){D}\axchip[axV](444,584){V}
+  \draw[fig arrow] (461,590) -- (476,590);
+  \axchip[axB](480,584){B}\axchip[axT](493,584){T}\axchip[axV](506,584){V}
+  \node[glbl,anchor=base west] at (524,593) {over D};
+\end{scope}

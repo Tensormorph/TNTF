@@ -1,0 +1,503 @@
+%% =====================================================================
+%%  tntfref.sty -- layout package for the "TNTF 0.1 Reference Guide"
+%%
+%%  Every page is a fixed poster layout, drawn in one TikZ overlay whose
+%%  coordinate system is
+%%
+%%      origin  = top-left corner of the paper
+%%      x       = to the right, in PostScript points (bp)
+%%      y       = DOWNWARDS,    in PostScript points (bp)
+%%
+%%  i.e. the coordinates a PDF viewer shows.  The text and listing
+%%  machinery is that of the TGTF 0.3 guide's tgtfref.sty
+%%  (../../tgtf/tgtf-reference-guide), which took it from a LaTeX
+%%  re-creation of the glTF 2.0 API Reference Guide; private macro names
+%%  (\tg@...) and \tgfont are kept, so figures read the same in both
+%%  guides.  The canvas helpers at the end draw TensorNodes editor nodes
+%%  and the wires between them.
+%%
+%%  Compile with XeLaTeX -- twice, because the page overlays use TikZ's
+%%  "remember picture" (latexmk does this automatically).
+%% =====================================================================
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{tntfref}[2026/12/04 TNTF 0.1 reference guide layout]
+
+%% ---------------------------------------------------------------------
+%%  Paper: 593.28 x 792 bp, no margins (the size of the glTF guide)
+%% ---------------------------------------------------------------------
+\RequirePackage[paperwidth=593.28bp,paperheight=792bp,margin=0pt,
+                nohead,nofoot]{geometry}
+\RequirePackage{xcolor}
+\RequirePackage{tikz}
+\usetikzlibrary{arrows.meta,calc,fadings,patterns,svg.path}
+\RequirePackage{graphicx}
+\RequirePackage{fontspec}
+\RequirePackage{xparse}
+\RequirePackage[hidelinks]{hyperref}
+
+\pagestyle{empty}
+\setlength\parindent{0pt}
+\setlength\parskip{0pt}
+\frenchspacing
+
+%% ---------------------------------------------------------------------
+%%  Fonts: DejaVu Sans, Courier New Bold and Calibri, with the metric-
+%%  compatible free fallbacks Liberation Mono and Carlito.
+%% ---------------------------------------------------------------------
+% (no TeX ligature mapping: straight quotes " must stay straight)
+\setmainfont{DejaVu Sans}[Ligatures={TeXOff,Common}]
+\IfFontExistsTF{Courier New}
+  {\setmonofont{Courier New}[UprightFont=* Bold,BoldFont=* Bold,
+                             WordSpace={1,0,0}]}
+  {\setmonofont{Liberation Mono}[UprightFont=* Bold,BoldFont=* Bold,
+                             WordSpace={1,0,0}]}
+\IfFontExistsTF{Calibri}
+  {\newfontfamily\headerfont{Calibri}}
+  {\newfontfamily\headerfont{Carlito}}
+
+%% strings of the page frame
+\newcommand\tntftitle{TNTF 0.1 Reference Guide}
+\newcommand\tntfrev{1226}
+\newcommand\tntfnote{non-normative overview of the TNTF 0.1 draft}
+
+%% ---------------------------------------------------------------------
+%%  Colours.  Each layer of the format has one colour family, the way the
+%%  TGTF guide colours its layers; the names follow the TNTF collections.
+%%     data (warm)            axes, bindings, sources, stores
+%%     network (green)        types, defs, networks, nodes
+%%     presentation (blue)    layouts
+%%     evaluation (violet)    derived, comps
+%%  Cross-cutting topics (parts, validation, security) use cPanel.
+%% ---------------------------------------------------------------------
+\definecolor{black}{rgb}{0,0,0}
+\definecolor{pageplum}   {HTML}{4A3A50}  % page background (TGTF: slate 37474F)
+\definecolor{keyblue}    {HTML}{0000FF}  % JSON property names, links
+\definecolor{codegray}   {HTML}{E6E6E6}  % background of JSON listings
+\definecolor{arrowgreen} {HTML}{008000}  % reference arrows
+\definecolor{cPanel}     {HTML}{E4E0E8}  % neutral panels
+\definecolor{cStrip}     {HTML}{C4B9CB}  % page-1 bottom strip
+% data layer: warm
+\definecolor{cAxis}      {HTML}{FFF0C0}  % axes, bindings
+\definecolor{cSource}    {HTML}{FFD4B0}  % sources (TGTF's record, TGTF's colour)
+\definecolor{cStore}     {HTML}{FFE3D3}  % stores
+% network layer: green
+\definecolor{cType}      {HTML}{EEF8D8}  % types
+\definecolor{cDef}       {HTML}{D2F2DC}  % defs
+\definecolor{cNetwork}   {HTML}{C8EBC2}  % networks
+\definecolor{cNode}      {HTML}{E0FFC0}  % nodes
+\definecolor{cMorph}     {HTML}{F6E2F2}  % Morph networks (a network context)
+\definecolor{cTgtf}      {HTML}{B0BEC5}  % a TGTF file (the TGTF guide's strip)
+% presentation layer: blue
+\definecolor{cLayout}    {HTML}{C8E4FF}  % layouts
+% evaluation layer: violet
+\definecolor{cDerived}   {HTML}{D9D1FF}  % derived
+\definecolor{cComp}      {HTML}{E9E0FF}  % comps
+% lighter sub panels
+\definecolor{cAxisSub}   {HTML}{FFF8E2}
+\definecolor{cSourceSub} {HTML}{FFEBDD}
+\definecolor{cNodeSub}   {HTML}{F2FFE6}
+\definecolor{cNetworkSub}{HTML}{E9F7E6}
+\definecolor{cDefSub}    {HTML}{ECFAF0}
+\definecolor{cMorphSub}  {HTML}{FCF1FA}
+\definecolor{cLayoutSub} {HTML}{E8F3FF}
+\definecolor{cDerivedSub}{HTML}{EEEAFF}
+\definecolor{cPanelSub}  {HTML}{F3F1F5}
+% node categories: the header colour of an editor node in the figures
+% (colour means category, never value: spec 6.2)
+\definecolor{catArith}   {HTML}{FFE2A0}  % add sub mul div
+\definecolor{catAct}     {HTML}{FFCAD6}  % exp log tanh rsqrt sigmoid
+\definecolor{catReduce}  {HTML}{C8E0FF}  % mean sum max
+\definecolor{catMm}      {HTML}{D5CBFF}  % Contraction
+\definecolor{catGather}  {HTML}{BFEBDF}  % Gather
+\definecolor{catShape}   {HTML}{E2E2E2}  % Slice Reshape Permute Rename
+\definecolor{catSource}  {HTML}{FFC69A}  % Parameter Buffer Constant
+\definecolor{catIo}      {HTML}{FFFFFF}  % inputs and outputs
+\definecolor{catStruct}  {HTML}{B6E3AD}  % Instance Repeat
+\definecolor{catMorph}   {HTML}{F3C2EC}  % morph kinds
+% axis chips: one tint per axis name, apart from the role colours below
+\definecolor{axB}        {HTML}{E3E3E3}
+\definecolor{axT}        {HTML}{FFF0A8}
+\definecolor{axD}        {HTML}{FFD2A8}
+\definecolor{axV}        {HTML}{CDEFEF}
+% contraction roles of TGTF (B, I, J, K)
+\definecolor{roleB}      {HTML}{C9B8F0}
+\definecolor{roleI}      {HTML}{FF9E9E}
+\definecolor{roleJ}      {HTML}{9EC2FF}
+\definecolor{roleK}      {HTML}{9ED99E}
+% figures
+\definecolor{cActive}    {HTML}{FF4DFF}  % current, dirty
+\definecolor{cDone}      {HTML}{BDBDBD}  % done, unchanged
+\definecolor{heatPos}    {HTML}{E66100}  % heat strips: positive
+\definecolor{heatNeg}    {HTML}{3B7DD8}  %   and negative values
+\definecolor{cMidGray}   {HTML}{808080}
+\definecolor{cDarkGray}  {HTML}{404040}
+\definecolor{cLabelGray} {HTML}{606060}
+\definecolor{cGridLight} {HTML}{E0E0E0}
+\definecolor{cRed}       {HTML}{FF0000}
+\definecolor{cLogoDark}  {HTML}{333333}  % Tensormorph logo
+\definecolor{cLogoLight} {HTML}{929292}
+\definecolor{starYellow} {HTML}{FEFE00}
+
+%% inline helpers for running text
+\newcommand\code[1]{{\ttfamily #1}}          % Courier: constants, names
+\newcommand\link[1]{\textcolor{keyblue}{#1}}
+\newcommand\tgfont[1]{\fontsize{#1bp}{#1bp}\selectfont}  % font=\tgfont{8.24}
+
+%% =====================================================================
+%%  Page frame
+%% =====================================================================
+%%  \begin{refpage}{<page number>}  ...  \end{refpage}
+%%  Draws the plum page, the header bar and the footer, and opens the
+%%  TikZ overlay in which all content of the page is placed.
+\NewDocumentEnvironment{refpage}{m}{%
+  \clearpage\null
+  \color{black}%
+  \begin{tikzpicture}[remember picture,overlay,
+      shift={(current page.north west)},x=1bp,y=-1bp,
+      every node/.style={inner sep=0pt,outer sep=0pt}]
+    \fill[pageplum] (current page.south west) rectangle
+                    (current page.north east);
+    % header bar: Calibri Bold 12pt, horizontally scaled to 95%
+    \begin{scope}[every node/.append style={text=white,
+        font=\headerfont\bfseries\fontsize{12bp}{14bp}\selectfont}]
+      \node[anchor=base west] at (15.2,16.4) {\scalebox{0.95}[1]{\tntftitle}};
+      \node[anchor=base east] at (578,16.4) {\scalebox{0.95}[1]{Page #1}};
+    \end{scope}
+    % footer: Calibri 8pt, horizontally scaled to 90%
+    \begin{scope}[every node/.append style={text=white,
+        font=\headerfont\fontsize{8bp}{9bp}\selectfont}]
+      \node[anchor=base west] at (15.2,784.2)
+           {\scalebox{0.9}[1]{Rev. \textbf{\tntfrev}}};
+      \node[anchor=base east] at (578,784.2)
+           {\scalebox{0.9}[1]{\bfseries\tntfnote}};
+    \end{scope}
+}{%
+  \end{tikzpicture}%
+}
+
+%% =====================================================================
+%%  Panels (rounded, filled rectangles)
+%%  \panel[<radius>]{<colour>}(x0,y0)(x1,y1)
+%% =====================================================================
+\NewDocumentCommand\panel{O{3.7}mr()r()}{%
+  \fill[#2,rounded corners=#1bp] (#3) rectangle (#4);}
+
+%% =====================================================================
+%%  "Pill" nodes of the concept graph: a box with elliptical ends
+%%  \pill{<colour>}(x0,y0)(x1,y1)   -- end caps are 1/4 of the width
+%% =====================================================================
+\NewDocumentCommand\pill{mr()r()}{%
+  \tg@splitxy#2\@nil\let\tg@xa\tg@x\let\tg@ya\tg@y
+  \tg@splitxy#3\@nil
+  \pgfmathsetmacro\tg@rx{(\tg@x-\tg@xa)/4}%
+  \pgfmathsetmacro\tg@ry{(\tg@y-\tg@ya)/2}%
+  \fill[#1] (\tg@xa+\tg@rx,\tg@ya) -- (\tg@x-\tg@rx,\tg@ya)
+     arc[start angle=-90,end angle=90,x radius=\tg@rx,y radius=\tg@ry]
+     -- (\tg@xa+\tg@rx,\tg@y)
+     arc[start angle=90,end angle=270,x radius=\tg@rx,y radius=\tg@ry]
+     -- cycle;}
+
+%% ---------------------------------------------------------------------
+%%  Node of the page-1 concept graph: a pill with a centred label
+%%  \conceptnode[<width>]{<colour>}(x,y){<label>}    (height 22.2)
+%% ---------------------------------------------------------------------
+\NewDocumentCommand\conceptnode{O{58}mr()m}{%
+  \tg@splitxy#3\@nil
+  \pgfmathsetmacro\tg@xb{\tg@x+#1}\pgfmathsetmacro\tg@yb{\tg@y+22.2}%
+  \pgfmathsetmacro\tg@xc{\tg@x+#1/2}\pgfmathsetmacro\tg@yc{\tg@y+14.6}%
+  \pill{#2}(#3)(\tg@xb,\tg@yb)%
+  \node[anchor=base,font=\tgfont{10.3}] at (\tg@xc,\tg@yc) {#4};}
+
+%% ---------------------------------------------------------------------
+%%  Box of a hierarchy diagram: blue outlined, round-ended
+%%  \nodebox[<fill>](x0,y0)(x1,y1)
+%% ---------------------------------------------------------------------
+\NewDocumentCommand\nodebox{O{white}r()r()}{%
+  \filldraw[fill=#1,draw=keyblue,line width=1.4bp,rounded corners=4.5bp]
+    (#2) rectangle (#3);}
+
+%% ---------------------------------------------------------------------
+%%  Fixed-size field of a binary layout, with its name and its type
+%%  \bytefield[<width>]{x}{y}{name}{type}     (height 22.1)
+%% ---------------------------------------------------------------------
+\NewDocumentCommand\bytefield{O{59}mmmm}{%
+  \draw[line width=1.2bp] (#2,#3) rectangle ++(#1,22.1);
+  \node[anchor=base,font=\ttfamily\tgfont{8.24}] at (#2+#1/2,#3+8.6) {#4};
+  \node[anchor=base,text=keyblue,font=\ttfamily\tgfont{8.24}]
+       at (#2+#1/2,#3+18.4) {#5};}
+
+%% =====================================================================
+%%  Positioned text
+%% ---------------------------------------------------------------------
+%%  \begin{txt}[<options>](x,y)
+%%  line one of the paragraph
+%%  line two ...
+%%  \end{txt}
+%%
+%%  (x,y) is the left end of the FIRST BASELINE.  Every source line is
+%%  one output line, spaces are kept as typed, nothing is hyphenated or
+%%  justified.  Options:
+%%     size=<pt>      font size            (default 10.3)
+%%     skip=<pt>      baseline distance    (default 1.25 x size)
+%%     color=<col>    text colour
+%%     font=<cmds>    extra font switches, e.g. \bfseries
+%%     align=left|center|right   (center/right: (x,y) is the centre /
+%%                               the right end of the first baseline)
+%%  In running text write \_ \% \& \# and \{ \} for those characters.
+%% =====================================================================
+\newsavebox\tg@box
+\newif\iftg@skipset
+\pgfqkeys{/tg/txt}{
+  size/.store in=\tg@size,  skip/.code={\def\tg@skip{#1}\tg@skipsettrue},
+  color/.store in=\tg@color, font/.store in=\tg@font,
+  align/.is choice,
+  align/left/.code={\def\tg@anchor{west}},
+  align/center/.code={\def\tg@anchor{}},
+  align/right/.code={\def\tg@anchor{east}},
+}
+\def\tg@settxtdefaults{%
+  \def\tg@size{10.3}\tg@skipsetfalse\def\tg@color{black}%
+  \def\tg@font{}\def\tg@anchor{west}}
+
+% active end-of-line and space for the line-preserving environments
+{\catcode`\^^M=\active \catcode`\ =\active%
+ \gdef\tg@obeylines{\catcode`\^^M=\active \let^^M\par}%
+ \gdef\tg@obeyspaces{\catcode`\ =\active \def {\ }}}
+
+% the box: a \vtop whose reference point is the first baseline
+\def\tg@beginbox{%
+  \begin{lrbox}{\tg@box}%
+  % inside a pgfpicture \selectfont is patched to give \nullfont;
+  % undo that for the text we typeset here (cf. \pgfinterruptpicture)
+  \ifx\pgf@selectfontorig\@undefined\else
+    \let\setlength\pgf@setlengthorig
+    \let\addtolength\pgf@addtolengthorig
+    \let\selectfont\pgf@selectfontorig
+  \fi
+  \normalfont
+  \iftg@skipset\else
+     \pgfmathsetmacro\tg@skip{1.25*\tg@size}\fi
+  \fontsize{\tg@size bp}{\tg@skip bp}\selectfont
+  \font@name % TikZ switched to \nullfont behind LaTeX's back: reselect
+  \tg@font\color{\tg@color}%
+  \vtop\bgroup
+    \hsize=600bp \parindent=0pt \parskip=0pt
+    \leftskip=0pt \rightskip=0pt plus 1fil \parfillskip=0pt plus 1fil
+    % centred and right-aligned lines: no \parfillskip, or every line
+    % (each one is a paragraph) gets a second fil on its right
+    \ifx\tg@anchor\@empty \leftskip=0pt plus 1fil \parfillskip=0pt
+    \else\def\tg@tmp{east}\ifx\tg@anchor\tg@tmp
+       \leftskip=0pt plus 1fil \rightskip=0pt \parfillskip=0pt \fi\fi
+    \hyphenpenalty=10000 \exhyphenpenalty=10000
+    \everypar{}\prevdepth=-1000pt
+    \tg@obeylines\tg@obeyspaces}
+\def\tg@endbox{%
+    \par\egroup
+  \end{lrbox}%
+  % shift the box so that its first baseline sits at (x,y)
+  \ifx\tg@anchor\@empty
+    \node[anchor=base] at (\tg@x,\tg@y) {\hbox to 0pt{\hss\hbox to 600bp{\usebox\tg@box}\hss}};%
+  \else\def\tg@tmp{east}\ifx\tg@anchor\tg@tmp
+    \node[anchor=base east] at (\tg@x,\tg@y) {\usebox\tg@box};%
+  \else
+    \node[anchor=base west] at (\tg@x,\tg@y) {\usebox\tg@box};%
+  \fi\fi}
+
+\NewDocumentEnvironment{txt}{O{}r()}{%
+  \tg@settxtdefaults\pgfqkeys{/tg/txt}{#1}%
+  \tg@splitxy#2\@nil
+  \tg@beginbox\tg@firstline}{\tg@endbox}
+\def\tg@splitxy#1,#2\@nil{\def\tg@x{#1}\def\tg@y{#2}}
+% the end-of-line of the \begin{...} line itself must not count
+{\catcode`\^^M=\active%
+ \gdef\tg@firstline#1{\leavevmode\ifx#1^^M\else\expandafter#1\fi}}
+
+%% =====================================================================
+%%  JSON / code listings
+%% ---------------------------------------------------------------------
+%%  \begin{json}[<options>](x,y)
+%%  |"nodes"|: [
+%%   {
+%%    ...
+%%  \end{json}
+%%
+%%  Everything is printed as typed (spaces, braces, brackets, ...).
+%%  |...|      prints its contents in blue (TNTF property names)
+%%  «  »      act as braces for the rare commands needed inside a
+%%             listing, e.g. «\color«cRed»14»
+%%  Same options as txt (default size 8.24 / 10.3).  Keep listings ASCII.
+%% =====================================================================
+{\catcode`\|=\active
+ \gdef\tg@codecatcodes{%
+   \catcode`\{=12 \catcode`\}=12 \catcode`\#=12 \catcode`\^=12
+   \catcode`\_=12 \catcode`\$=12 \catcode`\&=12 \catcode`\%=12
+   \catcode`\~=12
+   \catcode`\«=1 \catcode`\»=2
+   \catcode`\|=\active \def|{\tg@togglekey}}}
+\newif\iftg@inkey
+\def\tg@togglekey{%
+  \iftg@inkey\egroup\global\tg@inkeyfalse
+  \else\leavevmode\global\tg@inkeytrue\bgroup\color{keyblue}\fi}
+
+\NewDocumentEnvironment{json}{O{}r()}{%
+  \tg@settxtdefaults\def\tg@size{8.24}% skip: 1.25 x size = 10.3
+  \pgfqkeys{/tg/txt}{#1}%
+  \tg@splitxy#2\@nil
+  \tg@beginbox\ttfamily\tg@codecatcodes\tg@grabjson}{\tg@endbox}
+% braces are "other" inside the listing, so the body is collected up to
+% a literal \end{json} and re-inserted with a real \end{json} after it
+\begingroup
+\catcode`\[=1 \catcode`\]=2 \catcode`\{=12 \catcode`\}=12
+\gdef\tg@grabjson#1\end{json}[\tg@firstline#1\end[json]]
+\endgroup
+
+%% =====================================================================
+%%  Drawing helpers
+%% =====================================================================
+\tikzset{
+  % straight black arrows of the concept graph (page 1)
+  graph arrow/.style={line width=1.484bp,
+     -{Triangle[length=9.7bp,width=7.2bp]}},
+  short arrow/.style={line width=1.484bp,
+     -{Triangle[length=6bp,width=5.6bp]}},
+  % big curved green arrows linking JSON references
+  ref arrow/.style={arrowgreen,line width=2.94bp,
+     -{Stealth[length=21.5bp,width=13.2bp,inset=6bp]}},
+  % the same, sized for a short hop inside one listing
+  ref arrow small/.style={arrowgreen,line width=2bp,
+     -{Stealth[length=11bp,width=8bp,inset=3bp]}},
+  % thinner black arrows inside figures
+  fig arrow/.style={line width=1.1bp,
+     -{Stealth[length=6.5bp,width=4.6bp,inset=1.8bp]}},
+  % figure labels: 8.24 bp is the smallest text of the guide
+  lbl/.style={inner sep=0pt,font=\tgfont{8.24}},
+  mlbl/.style={inner sep=0pt,font=\ttfamily\tgfont{8.24}},
+  glbl/.style={inner sep=0pt,text=cLabelGray,font=\tgfont{8.24}},
+}
+
+%% =====================================================================
+%%  Canvas drawings: TensorNodes editor nodes and wires
+%% ---------------------------------------------------------------------
+%%  \cnode[<options>](x,y){<name>}
+%%  An editor node with its top-left corner at (x,y), filled in the
+%%  colour of its category (spec 6.2), its name in bold Courier and an
+%%  optional second, gray line (the type).  Input sockets sit on the left
+%%  edge, spread evenly; the one output socket on the right edge, halfway
+%%  down; tau, the output's dtype and axes, is printed under the box.
+%%  Options:
+%%     id=<name>      TikZ name: the coordinates (<id>-in1), (<id>-in2),
+%%                    ..., (<id>-out), (<id>-n), (<id>-s), (<id>-c)
+%%     w=<bp>         width                               (default 60)
+%%     h=<bp>         height  (default 14, or 24 with a type line)
+%%     cat=<colour>   fill (a category colour)            (default catIo)
+%%     type=<text>    the second line                     (default none)
+%%     tau=<text>     dtype and axes under the box        (default none)
+%%     ins={<list>}   one shape per input socket, top to bottom
+%%     out=<shape>    the output socket                   (default d)
+%%     style=<keys>   extra keys for the box, e.g. dashed
+%%  Socket shapes (spec 5.5): c a circle (every extent static), d a
+%%  diamond (an axis is symbolic), o and od the same hollow (an open
+%%  input), n none.
+%%  \wire[<keys>](a)(b)   a wire leaving (a) to the right and entering
+%%                        (b) from the left; the style "backdrop" draws a
+%%                        Morph network's backdrop wire.
+%% =====================================================================
+\tikzset{
+  wire/.style={line width=0.9bp,draw=black!70},
+  backdrop/.style={line width=2.2bp,draw=black!80},
+  tn@extra/.style={},
+}
+\pgfqkeys{/tn/node}{
+  id/.store in=\tn@id, w/.store in=\tn@w, h/.store in=\tn@h,
+  cat/.store in=\tn@cat, type/.store in=\tn@type, tau/.store in=\tn@tau,
+  ins/.store in=\tn@ins, out/.store in=\tn@out,
+  style/.code={\tikzset{tn@extra/.style={#1}}},
+}
+\def\tn@nodedefaults{\def\tn@id{n}\def\tn@w{60}\def\tn@h{}%
+  \def\tn@cat{catIo}\def\tn@type{}\def\tn@tau{}\def\tn@ins{}%
+  \def\tn@out{d}}
+\newcount\tn@cnt
+% \tn@socket{shape}{x}{y}
+\def\tn@sc{c}\def\tn@so{o}\def\tn@sd{d}\def\tn@sod{od}
+\def\tn@socket#1#2#3{%
+  \edef\tn@s{#1}% expand: #1 may be the \foreach variable
+  \ifx\tn@s\tn@sc \filldraw[fill=black!75,draw=black!85,line width=0.5bp]
+                    (#2,#3) circle[radius=2.6bp];\fi
+  \ifx\tn@s\tn@so \filldraw[fill=white,draw=black!85,line width=0.8bp]
+                    (#2,#3) circle[radius=2.6bp];\fi
+  \ifx\tn@s\tn@sd \filldraw[fill=black!75,draw=black!85,line width=0.5bp]
+     (#2-3.3,#3) -- (#2,#3-3.3) -- (#2+3.3,#3) -- (#2,#3+3.3) -- cycle;\fi
+  \ifx\tn@s\tn@sod \filldraw[fill=white,draw=black!85,line width=0.8bp]
+     (#2-3.3,#3) -- (#2,#3-3.3) -- (#2+3.3,#3) -- (#2,#3+3.3) -- cycle;\fi}
+\NewDocumentCommand\cnode{O{}r()m}{{%
+  \tn@nodedefaults\pgfqkeys{/tn/node}{#1}%
+  \tg@splitxy#2\@nil
+  \ifx\tn@h\@empty\ifx\tn@type\@empty\def\tn@h{14}\else\def\tn@h{24}\fi\fi
+  \filldraw[fill=\tn@cat,draw=black!75,line width=0.8bp,
+            rounded corners=2.5bp,tn@extra]
+    (\tg@x,\tg@y) rectangle ++(\tn@w,\tn@h);
+  \node[anchor=base,font=\ttfamily\tgfont{8.24}]
+    at (\tg@x+\tn@w/2,\tg@y+9.6) {#3};
+  \ifx\tn@type\@empty\else
+    \node[anchor=base,text=cDarkGray,font=\tgfont{8.24}]
+      at (\tg@x+\tn@w/2,\tg@y+19.8) {\tn@type};\fi
+  \ifx\tn@tau\@empty\else
+    \node[anchor=base,text=cDarkGray,font=\ttfamily\tgfont{8.24}]
+      at (\tg@x+\tn@w/2,\tg@y+\tn@h+8.6) {\tn@tau};\fi
+  \coordinate (\tn@id-n) at (\tg@x+\tn@w/2,\tg@y);
+  \coordinate (\tn@id-s) at (\tg@x+\tn@w/2,\tg@y+\tn@h);
+  \coordinate (\tn@id-c) at (\tg@x+\tn@w/2,\tg@y+\tn@h/2);
+  \coordinate (\tn@id-out) at (\tg@x+\tn@w,\tg@y+\tn@h/2);
+  \global\tn@cnt=0
+  \ifx\tn@ins\@empty\else
+    \foreach \tn@k in \tn@ins {\global\advance\tn@cnt by 1}%
+    \foreach \tn@k [count=\tn@i] in \tn@ins {%
+      \pgfmathsetmacro\tn@yy{\tg@y+\tn@h*\tn@i/(\the\tn@cnt+1)}%
+      \coordinate (\tn@id-in\tn@i) at (\tg@x,\tn@yy);
+      \tn@socket{\tn@k}{\tg@x}{\tn@yy}}%
+  \fi
+  \tn@socket{\tn@out}{\tg@x+\tn@w}{\tg@y+\tn@h/2}}}
+\NewDocumentCommand\wire{O{}r()r()}{%
+  \draw[wire,#1] (#2) to[out=0,in=180] (#3);}
+
+%% \axchip[<fill>][<width>](x,y){<axis>}  an axis name on a chip, 12 bp
+%% high, top-left corner at (x,y); the colours axB, axT, axD, axV give
+%% each axis of the guide's examples its own tint
+\NewDocumentCommand\axchip{O{white}O{12}r()m}{{%
+  \tg@splitxy#3\@nil
+  \filldraw[fill=#1,draw=black!60,line width=0.6bp,rounded corners=1.5bp]
+    (\tg@x,\tg@y) rectangle ++(#2,12);
+  \node[anchor=base,font=\ttfamily\tgfont{8.24}] at (\tg@x+#2/2,\tg@y+8.9) {#4};}}
+
+%% =====================================================================
+%%  Lattice drawings
+%% ---------------------------------------------------------------------
+%%  \begin{scope}[lattice={<x>}{<y>}{<cell>}] ... \end{scope}
+%%  Oblique projection: lattice x to the right, y UP, z toward the
+%%  viewer (drawn down and to the left), so the front (z = max), top
+%%  (y = max) and right (x = max) faces of a block are visible.
+%%  (x,y) is the page position of lattice point (0,0,0); <cell> is the
+%%  edge of one cell in bp.  The unit vectors carry explicit units, so
+%%  they are canvas vectors (y up) whatever the overlay's y = -1bp says.
+%% =====================================================================
+\def\tg@zdx{0.40}\def\tg@zdy{0.28}
+\tikzset{lattice/.code n args={3}{%
+  \pgfmathsetmacro\tg@zx{-\tg@zdx*#3}\pgfmathsetmacro\tg@zy{-\tg@zdy*#3}%
+  \tikzset{shift={(#1,#2)},x={(#3bp,0bp)},y={(0bp,#3bp)},
+           z={(\tg@zx bp,\tg@zy bp)}}}}
+\tikzset{cell lines/.style={line width=0.45bp,draw=black!70}}
+
+%% \latticecube[<edge, as a fraction of a cell>](x,y,z){<colour>}
+%% one shaded cube centred in cell (x,y,z) -- a LatticeCell glyph
+\NewDocumentCommand\latticecube{O{1}r()m}{%
+  \begin{scope}[shift={(#2)},cell lines]
+    \pgfmathsetmacro\tg@a{0.5-#1/2}\pgfmathsetmacro\tg@b{0.5+#1/2}%
+    \filldraw[fill=#3] (\tg@a,\tg@a,\tg@b) -- (\tg@b,\tg@a,\tg@b)
+      -- (\tg@b,\tg@b,\tg@b) -- (\tg@a,\tg@b,\tg@b) -- cycle;
+    \filldraw[fill=#3!55!white] (\tg@a,\tg@b,\tg@a) -- (\tg@b,\tg@b,\tg@a)
+      -- (\tg@b,\tg@b,\tg@b) -- (\tg@a,\tg@b,\tg@b) -- cycle;
+    \filldraw[fill=#3!75!black] (\tg@b,\tg@a,\tg@a) -- (\tg@b,\tg@b,\tg@a)
+      -- (\tg@b,\tg@b,\tg@b) -- (\tg@b,\tg@a,\tg@b) -- cycle;
+  \end{scope}}
+
+\endinput

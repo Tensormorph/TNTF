@@ -1,0 +1,36 @@
+%% =====================================================================
+%%  TNTF 0.1 Reference Guide  --  LaTeX/TikZ
+%%
+%%  A non-normative overview of the TNTF 0.1 draft (Tensor Nodes
+%%  Transmission Format), set as an 8-page poster in the layout of the
+%%  TGTF 0.3 Reference Guide (../../tgtf/tgtf-reference-guide).  Source
+%%  of truth: the TNTF master design document, version 0.1 (draft), in
+%%  DesignDoc/.
+%%
+%%  Build:    latexmk tntf01-reference-guide      (XeLaTeX, see latexmkrc)
+%%            or  xelatex tntf01-reference-guide   (run twice)
+%%  Needs:    fonts DejaVu Sans, Courier New (or Liberation Mono),
+%%            Calibri (or Carlito); TikZ, xcolor, fontspec, hyperref
+%% =====================================================================
+\documentclass{article}
+\usepackage{tntfref}
+
+\hypersetup{
+  pdftitle   = {TNTF 0.1 Reference Guide},
+  pdfauthor  = {Tensormorph},
+  pdfsubject = {TNTF 0.1 quick reference},
+}
+
+\input{figures/tntf-icon}
+\input{figures/tensormorph-logo}
+
+\begin{document}
+\input{pages/page1}  % TNTF at a glance: collections, concepts, the file set
+\input{pages/page2}  % nodes | axes, types and sockets
+\input{pages/page3}  % networks and paths | sources and data binding
+\input{pages/page4}  % defs, instances, repeats | shared defs, libraries
+\input{pages/page5}  % Morph networks | the evaluation rule | kinds, modes
+\input{pages/page6}  % edits and history | cooking | one edit, its inverse
+\input{pages/page7}  % TEL projections | layout and presentation
+\input{pages/page8}  % scale | pipeline | validation and security
+\end{document}

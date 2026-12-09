@@ -1,0 +1,48 @@
+%% ---------------------------------------------------------------------
+%%  edit-inverse (page 6, bottom strip): the edit of 17.4 on the root
+%%  network.  Left: the state before, which is also the state after
+%%  undo (nextId 45): ln_f (4) feeds logits (6), which W (5) also feeds,
+%%  and logits feeds the Model Output (7).  Right: the state after the
+%%  edit (nextId 46): the new node act (45, tanh) between ln_f and
+%%  logits.  The edit is an add with relink [{node 6, port 0}]; its
+%%  inverse, a remove of 45 with restore [{node 6, port 0, from node
+%%  4}].  The dirty set of 17.4 (A13), logits and the Model Output, is
+%%  outlined in cActive.  Sockets: [B,T,...] tensors are diamonds, W
+%%  (static [D,V]) a circle (5.5).  The two listings are on the page.
+%% ---------------------------------------------------------------------
+\begin{scope}
+  % before, and after undo
+  \cnode[id=bl,w=32,cat=catStruct](24,600){ln\_f}
+  \cnode[id=bg,w=40,cat=catMm,ins={d,c}](76,600){logits}
+  \cnode[id=bw,w=18,cat=catSource,out=c](44,622){W}
+  \cnode[id=bo,w=40,cat=catIo,ins={d},out=n](132,600){output}
+  \wire(bl-out)(bg-in1) \wire(bw-out)(bg-in2) \wire(bg-out)(bo-in1)
+  % after the edit
+  \cnode[id=al,w=32,cat=catStruct](330,600){ln\_f}
+  \cnode[id=aa,w=30,cat=catAct,ins={d}](378,600){act}
+  \cnode[id=ag,w=40,cat=catMm,ins={d,c},style={draw=cActive,line width=1.6bp}](424,600){logits}
+  \cnode[id=aw,w=18,cat=catSource,out=c](386,622){W}
+  \cnode[id=ao,w=40,cat=catIo,ins={d},out=n,style={draw=cActive,line width=1.6bp}](480,600){output}
+  \wire(al-out)(aa-in1) \wire(aa-out)(ag-in1) \wire(aw-out)(ag-in2) \wire(ag-out)(ao-in1)
+  % ids that the listings name
+  \begin{scope}[every node/.style={glbl,anchor=base}]
+    \node at (40,596.5)  {4};
+    \node at (96,596.5)  {6};
+    \node at (346,596.5) {4};
+    \node at (444,596.5) {6};
+  \end{scope}
+  \node[lbl,anchor=base,font=\bfseries\tgfont{8.24}] at (393,596.5) {45};
+  % the edit and its inverse
+  \draw[fig arrow] (186,604) -- (318,604);
+  \draw[fig arrow] (318,628) -- (186,628);
+  \node[lbl,anchor=base] at (252,598.5) {the edit: add};
+  \node[lbl,anchor=base] at (252,640)   {its inverse: remove};
+  % the dirty set
+  \draw[cActive,line width=1.6bp,rounded corners=1.5bp] (430,626) rectangle ++(9,8);
+  \node[lbl,anchor=base west] at (443,633) {dirty (A13)};
+  % the counter
+  \begin{scope}[every node/.style={lbl,anchor=base west}]
+    \node at (24,650)  {before, and after undo: \textbf{nextId 45}};
+    \node at (330,650) {after: \textbf{nextId 46}};
+  \end{scope}
+\end{scope}

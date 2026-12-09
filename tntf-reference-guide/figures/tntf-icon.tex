@@ -1,0 +1,19 @@
+%% ---------------------------------------------------------------------
+%%  Title icon (page 1): three editor nodes and two wires, the smallest
+%%  network that joins two values.  No numbers.
+%%  \tntficon{x}{y}{s}: (x,y) = top-left corner, s = bp per unit; the
+%%  drawing spans 48 x 26 units.
+%% ---------------------------------------------------------------------
+\newcommand\tntficon[3]{%
+  \begin{scope}[shift={(#1,#2)},x=#3bp,y=-#3bp,line width=0.9bp]
+    \draw[line width=1.3bp,draw=black!80] (18,5) to[out=0,in=180] (30,11)
+                                          (18,21) to[out=0,in=180] (30,15);
+    \foreach \x/\y/\c in {0/0/cSource,0/16/cAxis,30/8/cNode} {%
+      \filldraw[fill=\c,draw=black!85,rounded corners=1.2bp]
+        (\x,\y) rectangle ++(18,10);
+      \fill[\c!60!black] ([xshift=0.6bp,yshift=-0.6bp]\x,\y)
+        rectangle ([xshift=-0.6bp]\x+18,\y+3.2);}
+    \foreach \x/\y in {18/5,18/21,30/11,30/15}
+      {\filldraw[fill=black!80,draw=black!90] (\x,\y) circle[radius=1.1];}
+    \filldraw[fill=cActive,draw=black!90] (48,13) circle[radius=1.4];
+  \end{scope}}

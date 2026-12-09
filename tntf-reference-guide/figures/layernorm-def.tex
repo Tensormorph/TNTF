@@ -1,0 +1,61 @@
+%% ---------------------------------------------------------------------
+%%  layernorm-def (page 4, bottom strip): the body of def 0
+%%  local::LayerNorm::1, network 1, nodes 10 to 23 (17.1, 17.6), as the
+%%  editor draws it under the binding A1 = D.  Each node shows its rule
+%%  and fn (17.1) and, below it, the inferred axes (all f32).  Input
+%%  sockets follow 5.5: a diamond reads a tensor with symbolic B and T,
+%%  a circle the static [] or [D].  The arches are wires that skip
+%%  nodes: x feeds mean_ and centered, centered feeds sq twice and
+%%  normalized.  eps, g and b are the bound slots 11, 12 and 13.
+%% ---------------------------------------------------------------------
+\begin{scope}
+  \newcommand\lnode[6]{% {id}{x}{w}{name}{type}{ins}
+    \cnode[id=#1,w=#3,h=24,cat=catArith,type={#5},ins={#6}](#2,604){#4}}
+  \cnode[id=x,w=26,h=24,cat=catIo,type=input](24,604){x}
+  \cnode[id=m,w=38,h=24,cat=catReduce,type={R mean},ins={d}](61.4,604){mean\_}
+  \lnode{ce}{110.8}{52}{centered}{E sub}{d,d}
+  \lnode{sq}{174.2}{34}{sq}{E mul}{d,d}
+  \cnode[id=va,w=38,h=24,cat=catReduce,type={R mean},ins={d}](219.6,604){var}
+  \lnode{sh}{269}{45}{shifted}{E add}{d,c}
+  \cnode[id=in,w=38,h=24,cat=catAct,type={E rsqrt},ins={d}](325.4,604){rstd}
+  \lnode{no}{374.8}{60}{normalized}{E mul}{d,d}
+  \lnode{sc}{446.2}{40}{scaled}{E mul}{d,c}
+  \lnode{y}{497.6}{34}{y}{E add}{d,c}
+  \cnode[id=go,w=34,h=24,cat=catIo,type=output,ins={d},out=n](543,604){}
+  % bound slots
+  \cnode[id=eps,w=24,cat=catSource,out=c](231,650){eps}
+  \cnode[id=g,w=16,cat=catSource,out=c](416.2,650){g}
+  \cnode[id=b,w=16,cat=catSource,out=c](472.6,650){b}
+  % inferred axes under A1 = D (17.1)
+  \begin{scope}[every node/.style={mlbl,anchor=base,text=cDarkGray}]
+    \node at (37,636.6)    {[B,T,D]};
+    \node at (80.4,636.6)  {[B,T]};
+    \node at (136.8,636.6) {[B,T,D]};
+    \node at (191.2,636.6) {[B,T,D]};
+    \node at (238.6,636.6) {[B,T]};
+    \node at (291.5,636.6) {[B,T]};
+    \node at (344.4,636.6) {[B,T]};
+    \node at (404.8,636.6) {[B,T,D]};
+    \node at (466.2,636.6) {[B,T,D]};
+    \node at (514.6,636.6) {[B,T,D]};
+    \node at (243,672.6)   {[]};
+    \node at (424.2,672.6) {[D]};
+    \node at (480.6,672.6) {[D]};
+  \end{scope}
+  % wires
+  \wire(x-out)(m-in1)
+  \wire(m-out)(ce-in2)
+  \wire(ce-out)(sq-in1) \wire(ce-out)(sq-in2)
+  \wire(sq-out)(va-in1)
+  \wire(va-out)(sh-in1)
+  \wire(eps-out)(sh-in2)
+  \wire(sh-out)(in-in1)
+  \wire(in-out)(no-in2)
+  \wire(no-out)(sc-in1)
+  \wire(g-out)(sc-in2)
+  \wire(sc-out)(y-in1)
+  \wire(b-out)(y-in2)
+  \wire(y-out)(go-in1)
+  \draw[wire] (x-out) .. controls (58,590) and (101,590) .. (ce-in1);
+  \draw[wire] (ce-out) .. controls (169,578) and (366,578) .. (no-in1);
+\end{scope}

@@ -1,0 +1,240 @@
+%% =====================================================================
+%%  Page 5 -- Morph networks
+%%  (the network and its nodes | the evaluation rule | kinds and modes)
+%%  Coordinates: points from the top-left corner of the page (see sty).
+%% =====================================================================
+\begin{refpage}{5}
+
+\panel{cMorph}(15.2,23)(297.2,562)        % left:  Morph networks
+\panel{cMorph}(300.9,23)(582.8,562)       % right: the evaluation rule
+\panel{cMorphSub}(15.2,566)(582.8,776.2)  % bottom: kinds and modes
+\panel{white}(18.9,589)(293.5,691)        %   kinds table
+\panel{white}(304.6,589)(579.1,691)       %   modes table
+
+%% =====================================================================
+%%  LEFT COLUMN: the network and its nodes
+%% =====================================================================
+\begin{txt}[size=14.42,font=\bfseries](20.8,37.7)
+Morph networks
+\end{txt}
+\begin{txt}(20.8,53.6)
+A Morph network holds the morphs of one target:
+each morph is one node with all of its fields, its
+order is a wire, and its eye is the bypass flag.
+Proposed: one network per target, one part each,
+one undo history per document (open question 4).
+\end{txt}
+\input{figures/morph-chain}
+\begin{txt}(20.8,223)
+Network 3 morphs W, node 5. Thick wires are the
+backdrops, one chain from A to W\_eff (E-MOR-02).
+The Blend, node 43, writes every field:
+\end{txt}
+\panel{codegray}(19,255)(293.5,382)
+\begin{json}(22,265)
+{|"id"|: 43, |"network"|: 3, |"name"|: "C2", |"type"|: 15,
+ |"inputs"|: [{|"node"|: 42}, {|"node"|: 41}], |"order"|: 3,
+ |"out"|: {|"like"|: 0}, |"fields"|: {|"label"|: "Blend 1",
+  |"mode"|: "normal", |"opacity"|: 0.5, |"fill"|: 1,
+  |"clip"|: false, |"lock"|: false,
+  |"mask"|: {|"from"|: "region", |"on"|: true,
+   |"region"|: [[0, 1], [0, 2]], |"density"|: 0.5,
+   |"feather"|: 0, |"invert"|: false},
+  |"fx"|: [{|"id"|: 1, |"type"|: "noise", |"on"|: false,
+   |"params"|: {|"sigma"|: 0.01, |"seed"|: 1}}],
+  |"params"|: {}}}
+\end{json}
+\begin{txt}(20.8,399)
+Today's morph record maps onto this node: kind
+is the type, name is fields.label (the node's own
+name, C2, is its tensor), the eye is flags.bypass
+inverted, and sources are wires into inputs 1 to k.
+closed, fxOpen, band and sel are view state.
+\end{txt}
+\begin{txt}(20.8,469)
+Every field is written, so no library default
+can change the recipe. Defaults: mode normal,
+opacity 1 in [0, 1], fill 1 (−1 subtracts), clip and
+lock false. Lock blocks edits; it freezes nothing.
+\end{txt}
+\begin{txt}(20.8,527)
+A Source Tensor holds one reference in data.ref
+(page 3); a packed copy adds a Dequantize node,
+and letters A, B, ... are derived for printing.
+\end{txt}
+
+%% =====================================================================
+%%  RIGHT COLUMN: the evaluation rule
+%% =====================================================================
+\begin{txt}[size=14.42,font=\bfseries](306.6,37.7)
+the evaluation rule
+\end{txt}
+\panel{cMorphSub}(304.6,45)(579.1,127)
+\begin{txt}(309.6,57.6)
+C₀ = A
+Rₙ = Mₙ(Cₙ₋₁, fₙ · Lₙ)
+Cₙ = Cₙ₋₁ + αₙ · Mdₙ · Kₙ · (Rₙ − Cₙ₋₁)
+Mdₙ = 1 − dₙ · (1 − maskₙ)
+Kₙ = [Cₙ₋₁ ≠ Cₙ₋₂] if clip is on, else 1
+W\_eff = the last Cₙ
+\end{txt}
+\begin{txt}(305.8,143)
+Mₙ is the morph, Lₙ its source, α the opacity, f
+the fill and d the mask density; the mask comes
+from A. Morphs cook along the backdrop chain, so
+order is wiring; a bypassed morph gives Cₙ = Cₙ₋₁.
+Proposed (open question 5): K₁ = 1, and effects
+apply to Rₙ in list order, before the composite.
+\end{txt}
+
+%% ---- the window of 17.5 ---------------------------------------------
+\begin{txt}(305.8,222)
+The example on row 0, columns 0 to 3 (17.5):
+\end{txt}
+\input{figures/morph-window}
+\begin{txt}[size=8.24,skip=10.6](305.8,352)
+* Region rows 0 to 1, columns 0 to 2, read as half-open:
+an assumption of the example (open question 5). The
+noise entry is off: no effect. K2 = 1: clip is off.
+\end{txt}
+
+%% ---- the TEL projection (9.9) ---------------------------------------
+\begin{txt}(305.8,391)
+The printed TEL is derived (R6), and print, parse,
+print is the identity. A block per visible morph
+is headed by its kind's label and fields.label:
+\end{txt}
+\panel{codegray}(304.6,424)(579.1,531)
+\begin{txt}[size=8.24,skip=10.3,font=\ttfamily](308.6,434)
+A = tm.ref("model://demo@1f0e2d3/head.weight")
+B = tm.ref("model://demo@9f1c0d3/head.weight")
+C0 = A
+\# 1 Range \& Gamma · Range \& Gamma 1
+L1 = levels(C0, qlo=0.001, qhi=0.999, gamma=1)
+C1 = lerp(C0, L1, 1 * M1 * K1)
+\# 2 Blend · Blend 1
+L2 = B
+C2 = lerp(C1, L2, 0.5 * M2 * K2)
+W\_eff = C2
+\end{txt}
+\begin{txt}[size=8.24,skip=10.6,color=cLabelGray](305.8,547)
+The spelling is illustrative (17.5).
+\end{txt}
+
+%% =====================================================================
+%%  BOTTOM: kinds | modes
+%% =====================================================================
+\begin{txt}[size=12.36,font=\bfseries](24,582)
+kinds
+\end{txt}
+\begin{txt}[size=8.24,skip=10.6,font=\bfseries](24,600)
+type
+\end{txt}
+\begin{txt}[size=8.24,skip=10.6,font=\bfseries](86,600)
+label
+\end{txt}
+\begin{txt}[size=8.24,skip=10.6,font=\bfseries](164,600)
+type
+\end{txt}
+\begin{txt}[size=8.24,skip=10.6,font=\bfseries](222,600)
+label
+\end{txt}
+\begin{txt}[size=8.24,skip=10.6,font=\ttfamily](24,610.6)
+Levels
+Curves
+Bc
+HueSat
+ColorBalance
+Invert
+Posterize
+Threshold
+\end{txt}
+\begin{txt}[size=8.24,skip=10.6](86,610.6)
+Range \& Gamma
+Value Curve
+Shift \& Spread
+Rotate \& Norm
+Band Balance
+Negate
+Bin to 2ᵇ Levels
+Magnitude Prune
+\end{txt}
+\begin{txt}[size=8.24,skip=10.6,font=\ttfamily](164,610.6)
+GradientMap
+Blend
+Interp
+Fill
+Versions
+Linked
+Expr
+(a def)
+\end{txt}
+\begin{txt}[size=8.24,skip=10.6](222,610.6)
+Colour Map
+Blend
+Interpolate
+Fill
+Versions
+Linked Tensor
+TEL Expression
+Group
+\end{txt}
+\begin{txt}(20.8,706)
+Blend, Interp and Linked read one source, Versions
+several; GradientMap is view only. Each kind is a
+locked def of tm.morph, and a group an instance.
+AddMorphNode: net if new, then add and link. The
+eye emits mute; Merge Up keeps the network.
+\end{txt}
+
+\begin{txt}[size=12.36,font=\bfseries](309.6,582)
+modes
+\end{txt}
+\begin{txt}[size=8.24,skip=10.6,font=\bfseries](309.6,600)
+mode
+\end{txt}
+\begin{txt}[size=8.24,skip=10.6,font=\bfseries](372,600)
+label
+\end{txt}
+\begin{txt}[size=8.24,skip=10.6,font=\bfseries](444,600)
+M(a, b)
+\end{txt}
+\begin{txt}[size=8.24,skip=10.6,font=\ttfamily](309.6,610.6)
+normal
+darken
+multiply
+lighten
+screen
+add
+difference
+subtract
+\end{txt}
+\begin{txt}[size=8.24,skip=10.6](372,610.6)
+Replace
+Min Magnitude
+Multiply
+Max Magnitude
+Soft OR
+Add
+Difference
+Subtract
+\end{txt}
+\begin{txt}[size=8.24,skip=10.6](444,610.6)
+b
+smaller-magnitude operand
+a · b
+larger-magnitude operand
+a + b − a b
+a + b
+|a − b|
+b − a
+\end{txt}
+\begin{txt}(305.8,706)
+a is the backdrop and b the filled source f · L.
+Subtract over a base checkpoint is a task vector.
+fields.mask builds a mask from A (region, threshold
+or range; density d), and fields.fx holds noise,
+mosaic and outline, each with its own on flag.
+\end{txt}
+
+\end{refpage}

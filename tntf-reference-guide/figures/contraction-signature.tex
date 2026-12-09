@@ -1,0 +1,37 @@
+%% ---------------------------------------------------------------------
+%%  contraction-signature (page 2, right column): node 6 "logits"
+%%  lowered to a TGTF contract (17.3).  Xf[B,T,D] . W[D,V] over D gives
+%%  [B,T,V]; the TGTF signature reads "B T D , D V -> B T V".  Under the
+%%  example binding B = 2, T = 8 (17.6) the roles are I {B,T} 2 x 8 = 16,
+%%  J {V} 6, K {D} 4, shared none (1): the output has 16 x 6 = 96
+%%  elements and the cost is 1 x 16 x 6 x 4 = 384 multiply-accumulates.
+%%  The three rectangles are the operands as I x K, K x J and I x J
+%%  matrices, 3.2 bp per unit.  Role colours are TGTF's role letters,
+%%  not axis names: axis B has role I here.
+%% ---------------------------------------------------------------------
+\begin{scope}[line width=0.6bp]
+  % W: K x J = 4 x 6, above the result
+  \filldraw[fill=white,draw=black!70] (330,696) rectangle (349.2,708.8);
+  % Xf: I x K = 16 x 4, left of the result
+  \filldraw[fill=white,draw=black!70] (312,712) rectangle (324.8,763.2);
+  % logits: I x J = 16 x 6
+  \filldraw[fill=cActive!18,draw=black!70] (330,712) rectangle (349.2,763.2);
+  \foreach \i in {1,...,15} {\draw[black!20,line width=0.3bp]
+    (312,712+3.2*\i) -- (324.8,712+3.2*\i) (330,712+3.2*\i) -- (349.2,712+3.2*\i);}
+  \foreach \j in {1,...,5} {\draw[black!20,line width=0.3bp]
+    (330+3.2*\j,696) -- (330+3.2*\j,708.8) (330+3.2*\j,712) -- (330+3.2*\j,763.2);}
+  \foreach \k in {1,2,3} {\draw[black!20,line width=0.3bp]
+    (312+3.2*\k,712) -- (312+3.2*\k,763.2) (330,696+3.2*\k) -- (349.2,696+3.2*\k);}
+  % role bars: I along the rows, J along the columns, K contracted
+  \fill[roleK] (312,708.8) rectangle (324.8,710.6);
+  \fill[roleK] (326.4,696) rectangle (328.2,708.8);
+  \fill[roleJ] (330,692.4) rectangle (349.2,694.2);
+  \fill[roleI] (308.4,712) rectangle (310.2,763.2);
+  % the role letters of the table beside the figure
+  \fill[roleI,rounded corners=1bp] (365.6,709.4) rectangle (374.4,719);
+  \fill[roleJ,rounded corners=1bp] (365.6,720) rectangle (374.4,729.6);
+  \fill[roleK,rounded corners=1bp] (365.6,730.6) rectangle (374.4,740.2);
+  \node[mlbl,anchor=base] at (339.6,771.5) {logits};
+  \node[mlbl,anchor=base east] at (325,705) {W};
+  \node[mlbl,anchor=base] at (318.4,771.5) {Xf};
+\end{scope}

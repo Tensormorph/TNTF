@@ -1,0 +1,28 @@
+%% ---------------------------------------------------------------------
+%%  scoped-key (page 3, right column): the key of an occurrence follows
+%%  its scopes, its path follows its names (4.4).  Body node 12 "g" of
+%%  def 0 has key "weight"; under repeat 3 "blocks" (scope "h"), member
+%%  0 and instance 32 "ln_1" (scope defaults to the name) its key is
+%%  h.0.ln_1.weight and its path /blocks/0/ln_1/g (17.2).
+%% ---------------------------------------------------------------------
+\begin{scope}
+  \newcommand\seg[4]{% {x}{w}{fill}{text}: one segment, two rows
+    \filldraw[fill=#3,draw=black!55,line width=0.6bp,rounded corners=1.5bp]
+      (#1,0) rectangle ++(#2,12);
+    \node[mlbl,anchor=base] at (#1+#2/2,8.9) {#4};}
+  \begin{scope}[shift={(0,424)}]
+    \seg{352}{40}{cNetworkSub}{blocks}\seg{396}{14}{cNetworkSub}{0}
+    \seg{414}{30}{cNetworkSub}{ln\_1}\seg{448}{14}{cNetworkSub}{g}
+  \end{scope}
+  \begin{scope}[shift={(0,450)}]
+    \seg{352}{40}{cSourceSub}{h}\seg{396}{14}{cSourceSub}{0}
+    \seg{414}{30}{cSourceSub}{ln\_1}\seg{448}{40}{cSourceSub}{weight}
+  \end{scope}
+  \begin{scope}[black!45,line width=0.6bp]
+    \foreach \x in {372,403,429,455} {\draw (\x,436) -- (\x,450);}
+  \end{scope}
+  \node[lbl,anchor=base west] at (309,432.9) {path};
+  \node[lbl,anchor=base west] at (309,458.9) {key};
+  \node[mlbl,anchor=base west] at (494,432.9) {/blocks/0/ln\_1/g};
+  \node[mlbl,anchor=base west] at (494,458.9) {h.0.ln\_1.weight};
+\end{scope}

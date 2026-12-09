@@ -1,0 +1,229 @@
+%% =====================================================================
+%%  Page 6 -- edits and history  |  cooking
+%%  Coordinates: points from the top-left corner of the page (see sty).
+%% =====================================================================
+\begin{refpage}{6}
+
+\panel{cNetwork}(15.2,23)(297.2,562)        % left:  edits and history
+\panel{cDerived}(300.9,23)(582.8,562)       % right: cooking
+\panel{cNetworkSub}(15.2,566)(582.8,776.2)  % bottom: one edit, its inverse
+
+%% =====================================================================
+%%  LEFT COLUMN: edits and history
+%% =====================================================================
+\begin{txt}[size=14.42,font=\bfseries](20.8,37.7)
+edits and history
+\end{txt}
+\begin{txt}(20.8,53.6)
+An edit ε takes a file F to F ∘ ε. Its inverse is
+computed when it is applied: (F ∘ ε) ∘ ε⁻¹ = F,
+byte for byte. A refused edit changes nothing;
+the history keeps 200 steps per document.
+\end{txt}
+
+%% ---- the twelve kinds (10.2) ----------------------------------------
+\panel{cNetworkSub}(18.9,102)(293.5,247)
+\begin{txt}[size=8.24,skip=10.6,font=\bfseries](24,113)
+kind
+\end{txt}
+\begin{txt}[size=8.24,skip=10.6,font=\bfseries](66,113)
+writes
+\end{txt}
+\begin{txt}[size=8.24,skip=10.6,font=\bfseries](176,113)
+inverse
+\end{txt}
+\begin{txt}[size=8.24,skip=10.6,font=\ttfamily](24,123.6)
+add
+remove
+link
+set
+rename
+group
+ungroup
+mute
+layout
+library
+net
+batch
+\end{txt}
+\begin{txt}[size=8.24,skip=10.6](66,123.6)
+a node, id from nextId
+a node; inputs go null
+one input wire
+one field of one record
+name, or tensor
+def, body, instance
+body nodes, flat names
+flags.bypass, override
+one layouts value
+defs in or out
+a network in or out
+all in order, or none
+\end{txt}
+\begin{txt}[size=8.24,skip=10.6](176,123.6)
+remove, with restore
+add, with relink
+link, the previous wire
+set, the previous value
+rename back
+ungroup
+group, the saved ids
+mute, the old state
+layout, the old value
+the opposite
+the opposite
+the inverses, reversed
+\end{txt}
+\begin{txt}(20.8,263)
+A \textbf{set} target is a collection and a key, such as
+\code{\{"nodes": 12\}}. Every inverse restores nextId.
+\end{txt}
+
+%% ---- commands, invariants (10.3, 10.4) ------------------------------
+\begin{txt}(20.8,294)
+Commands emit edits: Make Group one \textbf{group}
+(convex, one escaping output), Make single user a
+\textbf{library} add and a \textbf{set}, Link repair an \textbf{add} and a
+\textbf{link}, and a TEL draft one \textbf{batch}, "TEL edit".
+\end{txt}
+\begin{txt}(20.8,351)
+Broken I-1 (unique flat names), I-2 (unique TEL
+ids) or I-6 (known axes) refuse the edit. I-3 to I-5
+(glyphs, TEL words) raise a problem; I-7, a source
+without binding, is TN-E06. The file still opens.
+\end{txt}
+
+%% ---- canonical form and bytes (10.5 to 10.8) ------------------------
+\begin{txt}(20.8,408)
+The \textbf{canonical form} decides if two files mean the
+same graph: bypassed nodes are read through, ids
+become positions, operators sort topologically.
+Layouts, stores, ids and derived records are out.
+\end{txt}
+\begin{txt}(20.8,465)
+Proposed: one record per line, keys sorted as RFC
+8785, collections by id, UTF-8 and LF. Save, Open,
+Save then gives the same bytes, and a text diff is
+a record diff.
+\end{txt}
+\begin{txt}(20.8,522)
+The canonical hash pins asset.base.canon, recipe
+hashes track derived records. History stays out of
+the file; a TNTF\_journal sidecar is EXPERIMENTAL.
+\end{txt}
+
+%% =====================================================================
+%%  RIGHT COLUMN: cooking
+%% =====================================================================
+\begin{txt}[size=14.42,font=\bfseries](306.6,37.7)
+cooking
+\end{txt}
+\begin{txt}(305.8,53.6)
+Nothing cooks to open, draw, validate or edit a
+file. The cook model is EXPERIMENTAL: a request
+(the display mark, W\_eff, a materialize command,
+a Tensor Job) pulls values from an output back;
+a node is a pure function of inputs, fields, bytes.
+\end{txt}
+\begin{txt}(305.8,124)
+The file declares what a planner needs: wires,
+field and tensor references, types, cost classes,
+evaluators, derived records and data bindings. It
+stores no timing, no dirty bit and no value.
+\end{txt}
+
+%% ---- dirty sets (11.3) ----------------------------------------------
+\panel{cDerivedSub}(304.6,172)(579.1,285)
+\begin{txt}[size=8.24,skip=10.6,font=\bfseries](309.6,183)
+edit
+\end{txt}
+\begin{txt}[size=8.24,skip=10.6,font=\bfseries](432,183)
+dirty set
+\end{txt}
+\begin{txt}[size=8.24,skip=10.6](309.6,193.6)
+layout, rename, (un)group
+set on node N
+\mbox{}
+link into node T
+add, remove, mute
+a binding or source file
+a stale derived file
+a morph edit
+\mbox{}
+\end{txt}
+\begin{txt}[size=8.24,skip=10.6](432,193.6)
+empty: no value changes
+N and downstream, in every
+occurrence of a shared body
+T and downstream
+the consumers and downstream
+that source and downstream
+its node and dependents
+downstream in its network; with
+morphs applied, the owner's users
+\end{txt}
+
+%% ---- evaluators, derived records, labels, comps (11.4 to 11.7) ------
+\begin{txt}(305.8,302)
+Each type's library declares an evaluator class:
+engine, tel-0.2, reference (often on a window) or
+view; the file never chooses. Today tel-0.2 runs
+Negate and five Blend modes, the rest reference.
+\end{txt}
+\begin{txt}(305.8,359)
+A \textbf{derived} record tracks one stored result: of,
+source and key, the recipe hash, the evaluator and
+a label. Kinds: frozen (the freeze flag), materialized
+(Merge Up, Flatten), capture (a recorded run). A
+missing file or a changed sha256 makes it stale.
+\end{txt}
+\begin{txt}(305.8,429)
+The recipe hash covers type, fn, resolved fields,
+input recipes and source keys with file hashes:
+grouping and renames leave it, upstream edits not.
+\end{txt}
+\begin{txt}(305.8,473)
+Every shown number carries one label: exact,
+sampled (at most 64 × 64 today), summary, pending
+or stale, plus · synthetic when its cone is synthetic.
+\end{txt}
+\begin{txt}(305.8,517)
+Comps, named field overrides like Houdini takes,
+are reserved; a 0.1 reader keeps and ignores them.
+\end{txt}
+
+%% =====================================================================
+%%  BOTTOM: one edit and its exact inverse (17.4)
+%% =====================================================================
+\begin{txt}[size=12.36,font=\bfseries](24,582)
+one edit and its exact inverse
+\end{txt}
+\input{figures/edit-inverse}
+\panel{codegray}(18.9,658)(293.5,716)
+\begin{json}(22,668)
+{|"kind"|: "add",
+ |"node"|: {|"network"|: 0, |"name"|: "act", |"type"|: 6,
+          |"fn"|: "tanh", |"inputs"|: [{|"node"|: 4}],
+          |"order"|: 4},
+ |"relink"|: [{|"node"|: 6, |"port"|: 0}]}
+\end{json}
+\panel{codegray}(304.6,658)(579.1,696)
+\begin{json}(308.6,668)
+{|"kind"|: "remove", |"node"|: 45,
+ |"restore"|: [{|"node"|: 6, |"port"|: 0,
+               |"from"|: {|"node"|: 4}}]}
+\end{json}
+\begin{txt}(20.8,730)
+Applied, it takes id 45 from nextId, which becomes
+46, and points input 0 of logits at act. act infers
+f32 [B,T,D] by rule E; logits keeps [B,T,V]. The
+file is no longer an unedited raise (page 1).
+\end{txt}
+\begin{txt}(305.8,712)
+Computed when the edit is applied. Undo deletes
+node 45, points logits back at ln\_f, and resets
+nextId to 45: the bytes equal the bytes before,
+so redo takes id 45 again.
+\end{txt}
+
+\end{refpage}

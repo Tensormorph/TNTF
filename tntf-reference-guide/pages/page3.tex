@@ -1,0 +1,283 @@
+%% =====================================================================
+%%  Page 3 -- networks and paths  |  sources and data binding
+%%  Coordinates: points from the top-left corner of the page (see sty).
+%% =====================================================================
+\begin{refpage}{3}
+
+\panel{cNetwork}(15.2,23)(297.2,776.2)   % left:  networks and paths
+\panel{cSource}(300.9,23)(582.8,776.2)   % right: sources and data binding
+
+%% =====================================================================
+%%  LEFT COLUMN: networks and paths
+%% =====================================================================
+\begin{txt}[size=14.42,font=\bfseries](20.8,37.7)
+networks and paths
+\end{txt}
+\begin{txt}(20.8,53.6)
+Every edit lives in a network, and a network has
+one context, which decides its node catalogue.
+\end{txt}
+\panel{codegray}(19,76)(293.5,163)
+\begin{json}(22,86)
+|"networks"|: [
+ {|"id"|: 0, |"context"|: "graph", |"name"|: "demo",
+  |"owner"|: null},
+ {|"id"|: 1, |"context"|: "graph", |"owner"|: {|"def"|: 0}},
+ {|"id"|: 2, |"context"|: "graph", |"owner"|: {|"def"|: 1}},
+ {|"id"|: 3, |"context"|: "morph", |"name"|: "W morphs",
+  |"owner"|: {|"node"|: 5}}
+],
+\end{json}
+\input{figures/network-tree}
+\begin{txt}(20.8,318)
+A document has at most one root Graph network.
+A wire never crosses a network boundary: data
+enters and leaves through IO nodes.
+\end{txt}
+
+%% ---- what enters and leaves (7.4) -----------------------------------
+\panel{cNetworkSub}(18.9,352)(293.5,400)
+\begin{txt}[size=8.24,skip=10.6,font=\bfseries](24,363)
+network
+\end{txt}
+\begin{txt}[size=8.24,skip=10.6,font=\bfseries](74,363)
+enters through
+\end{txt}
+\begin{txt}[size=8.24,skip=10.6,font=\bfseries](196,363)
+leaves through
+\end{txt}
+\begin{txt}[size=8.24,skip=10.6](24,373.6)
+root
+def body
+Morph
+\end{txt}
+\begin{txt}[size=8.24,skip=10.6](74,373.6)
+Model Input, sources
+Group Input, bound sources
+Target and Source Tensors
+\end{txt}
+\begin{txt}[size=8.24,skip=10.6](196,373.6)
+Model Output
+one Group Output
+one Output, W\_eff
+\end{txt}
+
+%% ---- contexts (7.2) -------------------------------------------------
+\panel{cNetworkSub}(18.9,406)(293.5,464)
+\begin{txt}[size=8.24,skip=10.6,font=\bfseries](24,417)
+context
+\end{txt}
+\begin{txt}[size=8.24,skip=10.6,font=\bfseries](76,417)
+Houdini
+\end{txt}
+\begin{txt}[size=8.24,skip=10.6,font=\bfseries](122,417)
+what it edits
+\end{txt}
+\begin{txt}[size=8.24,skip=10.6,font=\bfseries](240,417)
+status
+\end{txt}
+\begin{txt}[size=8.24,skip=10.6,font=\ttfamily](24,427.6)
+graph
+morph
+tensor
+quantize
+\end{txt}
+\begin{txt}[size=8.24,skip=10.6](76,427.6)
+SOP
+COP
+VOP
+TOP, ROP
+\end{txt}
+\begin{txt}[size=8.24,skip=10.6](122,427.6)
+the computation graph
+one target's morphs
+a tensor's values
+the quantization recipe
+\end{txt}
+\begin{txt}[size=8.24,skip=10.6](240,427.6)
+complete
+complete
+reserved
+reserved
+\end{txt}
+\begin{txt}(20.8,480)
+Extensions add contexts \textbf{TNTF\_context\_<name>}:
+Merge, Intervene, Adapt and Pipeline.
+\end{txt}
+
+%% ---- owners (7.3) ---------------------------------------------------
+\panel{cNetworkSub}(18.9,502)(293.5,560)
+\begin{txt}[size=8.24,skip=10.6,font=\bfseries](24,513)
+owner
+\end{txt}
+\begin{txt}[size=8.24,skip=10.6,font=\bfseries](156,513)
+the network is
+\end{txt}
+\begin{txt}[size=8.24,skip=10.6,font=\ttfamily](24,523.6)
+null
+\{"def": id\}
+\{"node": id, "at": [...]\}
+\{"turi": "model://..."\}
+\end{txt}
+\begin{txt}[size=8.24,skip=10.6](156,523.6)
+the root Graph network
+the body of a def
+owned by one occurrence
+owned by a tensor elsewhere
+\end{txt}
+
+%% ---- paths (7.5) ----------------------------------------------------
+\begin{txt}(20.8,576)
+Owners, nesting and \textbf{paths} are proposed (open
+question 12). A node owns one network per context
+at most. Paths derive from names, never stored: a
+field follows \textbf{:}, an owned network \textbf{@}context:
+\end{txt}
+\panel{codegray}(19,620)(293.5,666)
+\begin{json}(22,630)
+/blocks/1/ln_1/normalized
+/blocks/0/ln_1/mean_:axis
+/W@morph/C2:opacity
+def:local::LayerNorm::1/normalized
+\end{json}
+\begin{txt}(20.8,680)
+\code{\{"at": [[3, 1], 32], "node": 20\}} reads:
+\end{txt}
+\input{figures/occurrence-path}
+
+%% =====================================================================
+%%  RIGHT COLUMN: sources and data binding
+%% =====================================================================
+\begin{txt}[size=14.42,font=\bfseries](306.6,37.7)
+sources and data binding
+\end{txt}
+\begin{txt}(305.8,53.6)
+Values live in safetensors files, and the manifest
+stores only where to find them. A source is TGTF's
+record with the role \textbf{derived} and \textbf{group} added:
+\end{txt}
+\panel{codegray}(304.6,88)(476,155)
+\begin{json}(308.6,98)
+|"sources"|: [
+ {|"id"|: 0, |"kind"|: "safetensors",
+  |"uri"|: "demo.safetensors",
+  |"role"|: "weights",
+  |"group"|: "weights"}
+],
+\end{json}
+\begin{txt}(481,98)
+\textbf{role}: weights,
+capture or
+derived. \textbf{group}
+names a set of
+shards.
+\end{txt}
+\begin{txt}(305.8,172)
+safetensors only: pickle files are rejected, since
+loading them can run code. No offsets are stored:
+the header owns them. Sources are read-only, and
+Tensormorph writes only new \textbf{derived} files.
+\end{txt}
+
+%% ---- data forms (4.3) -----------------------------------------------
+\begin{txt}(305.8,232)
+A source node's \textbf{data} takes one of five forms:
+\end{txt}
+\panel{codegray}(304.6,239)(579.1,325)
+\begin{txt}[size=8.24,skip=10.3,color=cLabelGray](308.6,249)
+stored
+scoped
+\mbox{}
+inline
+synthetic
+\mbox{}
+reference
+\mbox{}
+\end{txt}
+\begin{json}(356,249)
+{|"source"|: 0, |"key"|: "head.weight"}
+{|"group"|: "weights", |"key"|: "weight",
+ |"scoped"|: true}
+{|"inline"|: [0.00001]}
+{|"init"|: {|"terms"|: [{|"fn"|: "gaussian",
+ |"std"|: 0.02, |"seed"|: 7}]}}
+{|"ref"|: {|"k"|: "match", |"model"|: "demo",
+ |"rev"|: "9f1c0d3"}}
+\end{json}
+\begin{txt}(305.8,342)
+Inline data holds at most 64 elements. Without
+data a source opens unbound (TN-E06), and two
+nodes never bind one key (E-SRC-03).
+\end{txt}
+
+%% ---- scoped keys (4.4) ----------------------------------------------
+\begin{txt}(305.8,390)
+A def body is stored once, yet each occurrence
+reads its own weights. The key joins the scopes
+along its path; the path joins the names:
+\end{txt}
+\input{figures/scoped-key}
+\begin{txt}(305.8,482)
+\textbf{blocks} is the graph's word, \textbf{h} the checkpoint's.
+\end{txt}
+
+%% ---- tensor references (4.5) ----------------------------------------
+\begin{txt}(305.8,502)
+A Morph network's Source Tensor names a tensor
+outside it by a reference of one of five kinds:
+\end{txt}
+\panel{cSourceSub}(304.6,520)(579.1,589)
+\begin{txt}[size=8.24,skip=10.6,font=\bfseries](309,531)
+k
+\end{txt}
+\begin{txt}[size=8.24,skip=10.6,font=\bfseries](356,531)
+fields
+\end{txt}
+\begin{txt}[size=8.24,skip=10.6,font=\bfseries](458,531)
+resolves to
+\end{txt}
+\begin{txt}[size=8.24,skip=10.6,font=\ttfamily](309,541.6)
+current
+match
+tensor
+network
+init
+\end{txt}
+\begin{txt}[size=8.24,skip=10.6](356,541.6)
+-
+model, rev, store?, as?
+turi
+network or turi
+recipe
+\end{txt}
+\begin{txt}[size=8.24,skip=10.6](458,541.6)
+the target, this revision
+same path, other revision
+one fixed tensor
+another network's W\_eff
+synthetic, target's shape
+\end{txt}
+\begin{txt}(305.8,606)
+\textbf{as: dequant} reads a packed copy. Network
+references nest at most 6 deep (E-MOR-05).
+\end{txt}
+
+%% ---- stores (4.6) ---------------------------------------------------
+\begin{txt}(305.8,640)
+A \textbf{store} says where a revision may be found: key
+local, hf:<org>, ssh:<host> or file:<name>, with
+kind, label, host, path, and never a credential.
+Proposed (open question 19): remote and quantized
+copies resolve outside the file, no new container.
+\end{txt}
+
+%% ---- init catalogue (4.7) -------------------------------------------
+\begin{txt}(305.8,712)
+\textbf{init} terms, one catalogue shared with TGTF (open
+question 6): rows, cols, rowMajor, colMajor, uniform,
+gaussian, torchLinear, kaiming, xavier, eye, trilMask,
+triuMask, diff, sin, cos, lowrank, tel. Defaults:
+scale 0.02, seed 7, freq 0.5, rank 4.
+\end{txt}
+
+\end{refpage}

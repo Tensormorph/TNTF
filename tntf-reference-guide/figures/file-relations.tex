@@ -1,0 +1,50 @@
+%% ---------------------------------------------------------------------
+%%  file-relations (page 1, right column): the three files of one model.
+%%  A TGTF is raised into TNTF (A7), which records it in asset.base; a
+%%  TNTF is lowered into TGTF (A8), marked TNTF_lowered.  Both bind the
+%%  same safetensors keys through the same sources record, and neither
+%%  holds a weight byte (spec 3.1, 3.2, 3.8).  What each file owns is
+%%  the ownership table of 3.8.  No numbers.
+%% ---------------------------------------------------------------------
+\begin{scope}
+  % a file icon: \fileicon{x0}{y0}{x1}{y1}{fill}
+  \newcommand\fileicon[5]{%
+    \filldraw[fill=#5,draw=black!75,line width=0.8bp]
+      (#1,#2) -- (#3-8,#2) -- (#3,#2+8) -- (#3,#4) -- (#1,#4) -- cycle;
+    \filldraw[fill=#5!70!black,draw=black!75,line width=0.6bp]
+      (#3-8,#2) -- (#3-8,#2+8) -- (#3,#2+8);}
+  \fileicon{310}{374}{394}{446}{cNode}
+  \fileicon{490}{374}{574}{446}{cTgtf}
+  \fileicon{385}{452}{499}{490}{cSource}
+  \node[mlbl,anchor=base] at (349,386) {model.tntf};
+  \node[mlbl,anchor=base] at (529,386) {model.tgtf};
+  \node[mlbl,anchor=base] at (442,464) {model.safetensors};
+  \begin{scope}[every node/.style={lbl,anchor=base}]
+    \node at (352,400) {networks, defs};
+    \node at (352,410.6) {nodes, wires};
+    \node at (352,421.2) {fields, flags};
+    \node at (352,431.8) {canvas layout};
+    \node at (532,400) {shapes, statistics};
+    \node at (532,410.6) {lattice layouts};
+    \node at (532,421.2) {animations};
+    \node at (532,431.8) {encodings};
+    \node at (442,475.6) {header: dtypes, offsets};
+    \node at (442,486.2) {and the weight bytes};
+  \end{scope}
+  % lower (A8) on top, raise (A7) below
+  \draw[fig arrow] (396,394) -- (488,394);
+  \draw[fig arrow] (488,428) -- (396,428);
+  \begin{scope}[every node/.style={lbl,anchor=base}]
+    \node at (442,389) {lower, A8};
+    \node[text=cLabelGray] at (442,405) {TNTF\_lowered};
+    \node at (442,423) {raise, A7};
+    \node[text=cLabelGray] at (442,439) {asset.base pin};
+  \end{scope}
+  % both bind the same keys
+  \draw[fig arrow,dashed] (330,446) .. controls (330,468) .. (383,468);
+  \draw[fig arrow,dashed] (554,446) .. controls (554,468) .. (501,468);
+  \begin{scope}[every node/.style={glbl,anchor=base}]
+    \node at (338,481) {keys};
+    \node at (546,481) {keys};
+  \end{scope}
+\end{scope}

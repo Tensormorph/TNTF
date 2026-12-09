@@ -1,0 +1,28 @@
+%% ---------------------------------------------------------------------
+%%  repeat-expansion (page 4, bottom strip, left): what a repeat saves
+%%  (17.2).  Node 3 "blocks" repeats def 1 twice.  The three Graph
+%%  networks hold 7 + 14 + 5 = 26 node records; the expanded graph has
+%%  2 x (9 + 1) + 9 + 1 = 30 operations and 39 tensors.  A repeat of 200
+%%  blocks has 2,010 operations and the same 26 records.  Bars: 2.6 bp
+%%  per unit; the 2,010 bar is cut.  The names and keys of the members
+%%  are the table beside it on the page.
+%% ---------------------------------------------------------------------
+\begin{scope}
+  \newcommand\rbar[5]{% {y}{label}{value}{fill}{note}
+    \node[lbl,anchor=base east] at (96,#1+7.4) {#2};
+    \filldraw[fill=#4,draw=black!60,line width=0.5bp] (100,#1) rectangle ++(2.6*#3,9);
+    \node[lbl,anchor=base west] at (100+2.6*#3+4,#1+7.4) {#3#5};}
+  \node[lbl,anchor=base west,font=\bfseries\tgfont{8.24}] at (24,692) {count 2};
+  \rbar{696}{node records}{26}{cDef}{ in networks 0, 1, 2}
+  \rbar{708}{operations}{30}{catArith}{}
+  \rbar{720}{tensors}{39}{cDone}{}
+  \node[lbl,anchor=base west,font=\bfseries\tgfont{8.24}] at (24,742) {count 200};
+  \rbar{746}{node records}{26}{cDef}{, the same records}
+  % the 2,010 operations of 200 blocks, cut
+  \node[lbl,anchor=base east] at (96,765.4) {operations};
+  \filldraw[fill=catArith,draw=black!60,line width=0.5bp]
+    (100,758) -- (226,758) -- (222,762.5) -- (226,767) -- (100,767) -- cycle;
+  \filldraw[fill=catArith,draw=black!60,line width=0.5bp]
+    (232,758) -- (262,758) -- (262,767) -- (232,767) -- (228,762.5) -- cycle;
+  \node[lbl,anchor=base west] at (266,765.4) {2,010};
+\end{scope}

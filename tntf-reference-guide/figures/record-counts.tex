@@ -1,0 +1,28 @@
+%% ---------------------------------------------------------------------
+%%  record-counts (page 8, left column): what sharing saves on
+%%  distilgpt2, which 14.2 calls the demo model.  Without sharing, one node per tensor and
+%%  one per instance: 475 + 85 = 560 records, about 112 KB.  With defs
+%%  and the repeat: about 150 to 200 records, about 30 to 40 KB, an
+%%  estimate of the spec (the exact count is measured at the M1 gate).
+%%  Bars: 0.42 bp per record; the estimate is drawn solid to 150 and
+%%  hatched from 150 to 200.  The last row is 14.1: a repeat is one
+%%  record whatever its count (distilgpt2's stack has 6 members).
+%% ---------------------------------------------------------------------
+\begin{scope}
+  % without sharing
+  \node[lbl,anchor=base west] at (24,84) {without sharing: 475 tensors + 85 instances};
+  \filldraw[fill=cDone,draw=black!60,line width=0.5bp] (24,88) rectangle (259.2,100);
+  \node[lbl,anchor=base west] at (28,97.2) {\textbf{560} records, about 112 KB};
+  % with defs and the repeat
+  \node[lbl,anchor=base west] at (24,114) {with defs and the repeat, an estimate};
+  \filldraw[fill=cDef,draw=black!60,line width=0.5bp] (24,118) rectangle (87,130);
+  \fill[pattern=north east lines,pattern color=black!45] (87,118) rectangle (108,130);
+  \draw[black!60,line width=0.5bp] (87,118) rectangle (108,130);
+  \node[lbl,anchor=base west] at (112,127.2) {\textbf{150 to 200}, about 30 to 40 KB};
+  % a repeat is one record
+  \foreach \k in {0,...,5} {
+    \filldraw[fill=cDone,draw=black!60,line width=0.5bp] (24+10*\k,144) rectangle ++(8,8);}
+  \draw[fig arrow] (88,148) -- (106,148);
+  \filldraw[fill=cDef,draw=black!60,line width=0.5bp] (110,144) rectangle ++(8,8);
+  \node[lbl,anchor=base west] at (124,151.2) {6 members, one repeat record};
+\end{scope}

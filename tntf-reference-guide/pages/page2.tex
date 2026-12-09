@@ -1,0 +1,344 @@
+%% =====================================================================
+%%  Page 2 -- nodes  |  axes, types and sockets
+%%  Coordinates: points from the top-left corner of the page (see sty).
+%% =====================================================================
+\begin{refpage}{2}
+
+\panel{cNode}(15.2,23)(297.2,776.2)      % left:  nodes
+\panel{cAxis}(300.9,23)(582.8,776.2)     % right: axes, types and sockets
+
+%% =====================================================================
+%%  LEFT COLUMN: nodes
+%% =====================================================================
+\begin{txt}[size=14.42,font=\bfseries](20.8,37.7)
+nodes
+\end{txt}
+\begin{txt}(20.8,53.6)
+A node is one operation and the one tensor it
+produces. Every editable value is one of its fields.
+\end{txt}
+
+%% ---- node record and its drawing ------------------------------------
+\panel{codegray}(19,78)(166,172)
+\begin{json}(22,88)
+{|"id"|: 6,
+ |"network"|: 0,
+ |"name"|: "logits",
+ |"type"|: 8,
+ |"inputs"|: [{|"node"|: 4},
+            {|"node"|: 5}],
+ |"order"|: 5,
+ |"fields"|: {|"over"|: ["D"]}}
+\end{json}
+\input{figures/node-anatomy}
+\begin{txt}(20.8,190)
+\textbf{name} is the output tensor. Type 8 is
+tm::Contraction::1. \textbf{inputs} holds one wire per
+port, and with no \textbf{out} the type is inferred.
+\end{txt}
+
+%% ---- types ----------------------------------------------------------
+\begin{txt}(20.8,236)
+Type ids read \textbf{namespace::Name::version} (open
+question 7). A file lists only the types it uses;
+an unknown type is kept, read-only. Categories:
+\end{txt}
+\panel{cNodeSub}(18.9,272)(293.5,392)
+% category chips behind the type names (6.3)
+\begin{scope}[rounded corners=1.5bp]
+  \fill[catArith]  (22,285.4) rectangle (80,294.4);
+  \fill[catAct]    (22,296)   rectangle (80,305);
+  \fill[catReduce] (22,306.6) rectangle (80,315.6);
+  \fill[catMm]     (22,317.2) rectangle (80,326.2);
+  \fill[catGather] (22,327.8) rectangle (80,336.8);
+  \fill[catShape]  (22,338.4) rectangle (80,379.2);
+\end{scope}
+\begin{txt}[size=8.24,skip=10.6,font=\bfseries](24,283)
+type
+\end{txt}
+\begin{txt}[size=8.24,skip=10.6,font=\bfseries](86,283)
+inputs
+\end{txt}
+\begin{txt}[size=8.24,skip=10.6,font=\bfseries](140,283)
+fn and fields
+\end{txt}
+\begin{txt}[size=8.24,skip=10.6,font=\bfseries](272,283)
+rule
+\end{txt}
+\begin{txt}[size=8.24,skip=10.6,font=\ttfamily](24,292.6)
+Elementwise
+Elementwise
+Reduce
+Contraction
+Gather
+Slice
+Reshape
+Permute
+Rename
+\end{txt}
+\begin{txt}[size=8.24,skip=10.6](86,292.6)
+a, b
+x
+x
+a, b
+table, index
+x
+x
+x
+x
+\end{txt}
+\begin{txt}[size=8.24,skip=10.6,font=\ttfamily](140,292.6)
+add sub mul div
+exp log tanh rsqrt sigmoid
+mean sum max, axis
+over
+axis
+axis start stop to\_axis
+to
+perm
+from to
+\end{txt}
+\begin{txt}[size=8.24,skip=10.6](272,292.6)
+E
+E
+R
+C
+G
+S
+Rs
+P
+Rn
+\end{txt}
+\begin{txt}(20.8,408)
+Each id reads \textbf{tm::<type>::1}. Reserved: \textbf{fn} sqrt,
+relu, gelu, erf; Transpose and Concat. Utility
+types: ModelInput, ModelOutput, the sources
+Parameter, Buffer, Constant, GroupInput and
+GroupOutput. Structure: Instance, Repeat (page 4),
+Opaque, and \textbf{tgtf::<op>::1} for TGTF operators.
+\end{txt}
+
+%% ---- field values ---------------------------------------------------
+\begin{txt}(20.8,496)
+A field value has one of four forms:
+\end{txt}
+\panel{codegray}(19,503)(293.5,550)
+\begin{json}(70,513)
+4, "D", ["D", "H"], 0.5, true
+{|"ref"|: {|"node"|: 12, |"field"|: "opacity"}}
+{|"param"|: "lambda"}
+{|"tel"|: "1 - a", |"args"|: {|"a"|: {...}}}
+\end{json}
+\begin{txt}[size=8.24,skip=10.3,color=cLabelGray](23,513)
+literal
+reference
+parameter
+expression
+\end{txt}
+\begin{txt}(20.8,566)
+Literals are firm, the other three EXPERIMENTAL.
+References store ids, so a rename edits no
+expression. An expression has only numbers,
+names, + - * /, min, max and parentheses.
+\end{txt}
+
+%% ---- flags ----------------------------------------------------------
+\begin{txt}(20.8,628)
+\textbf{flags.bypass} passes input 0 through unchanged.
+\textbf{flags.freeze} (EXPERIMENTAL) keeps the output as
+a stored tensor tracked by a \textbf{derived} record.
+Display and template are layout marks (page 7).
+\end{txt}
+\begin{txt}(20.8,690)
+Lowered to TGTF (A8), Elementwise becomes \textbf{map},
+Reduce \textbf{reduce}, Contraction \textbf{contract}, Rename a
+\textbf{reshape} to the same shape, an instance a \textbf{group},
+\textbf{block} or \textbf{layer}, a region with \textbf{lowersTo} one
+\textbf{normalize}, and a bypassed node nothing. Morph
+nodes are not lowered by default (page 8).
+\end{txt}
+
+%% =====================================================================
+%%  RIGHT COLUMN: axes, types and sockets
+%% =====================================================================
+\begin{txt}[size=14.42,font=\bfseries](306.6,37.7)
+axes, types and sockets
+\end{txt}
+\panel{codegray}(304.6,48)(456,156)
+\begin{json}(308.6,58)
+|"axes"|: [
+ {|"name"|: "B"},
+ {|"name"|: "T", |"max"|: 1024},
+ {|"name"|: "D", |"extent"|: 4},
+ {|"name"|: "V", |"extent"|: 6}
+],
+|"bindings"|: [
+ {|"id"|: 0, |"name"|: "example",
+  |"values"|: {"B": 2, "T": 8}}
+],
+\end{json}
+\begin{txt}(461,58)
+An axis has an
+\textbf{extent}, an \textbf{alias},
+or neither: then
+it is symbolic,
+and a \textbf{binding}
+gives its extent.
+\textbf{example} holds
+the export's.
+\end{txt}
+\begin{txt}(305.8,174)
+\textbf{min} and \textbf{max} bound a symbolic axis; \textbf{role}
+and \textbf{lane} say what it means. An alias, such as
+\textbf{q} for \textbf{T}, shares its target's extent.
+\end{txt}
+
+%% ---- dtypes and types -----------------------------------------------
+\begin{txt}(305.8,219)
+\textbf{dtypes} are TGTF's: bool, u8, i8, i16, f16, bf16,
+i32, f32, i64, f64. A type is τ = (dtype, axes).
+Only declared nodes store it, in \textbf{out}:
+\end{txt}
+\panel{codegray}(304.6,252)(579.1,278)
+\begin{json}(308.6,262)
+|"out"|: {|"dtype"|: "f32", |"axes"|: ["D", "V"]}
+|"out"|: {|"like"|: 0}    |"out"|: {|"like"|: "owner"}
+\end{json}
+\begin{txt}(305.8,293)
+Morph nodes take input 0's type or the target's.
+Others are inferred; an \textbf{out} on one is E-TYP-06.
+\end{txt}
+
+%% ---- sockets and wires ----------------------------------------------
+\begin{txt}(305.8,324)
+No socket or wire record is stored. A wire is an
+entry of the consumer's \textbf{inputs}: \code{\{"node": 4\}}, or
+\code{null} when open. \code{"out": 1} reads a further
+output, foreign or opaque only (open question 20).
+\end{txt}
+% socket shapes (5.5)
+\begin{scope}[line width=0.5bp]
+  \filldraw[fill=black!75,draw=black!85] (312,371) circle[radius=2.6bp];
+  \filldraw[fill=black!75,draw=black!85]
+    (395.7,371) -- (399,367.7) -- (402.3,371) -- (399,374.3) -- cycle;
+  \filldraw[fill=white,draw=black!85,line width=0.8bp] (497,371) circle[radius=2.6bp];
+\end{scope}
+\begin{txt}[size=8.24](318,374)
+static extents
+\end{txt}
+\begin{txt}[size=8.24](405,374)
+a symbolic axis
+\end{txt}
+\begin{txt}[size=8.24](503,374)
+open input
+\end{txt}
+
+%% ---- inference rules ------------------------------------------------
+\panel{cAxisSub}(304.6,380)(579.1,533)
+\begin{txt}[size=8.24,skip=10.6,font=\bfseries](309,391)
+rule
+\end{txt}
+\begin{txt}[size=8.24,skip=10.6,font=\bfseries](333,391)
+node
+\end{txt}
+\begin{txt}[size=8.24,skip=10.6,font=\bfseries](390,391)
+output type
+\end{txt}
+\begin{txt}[size=8.24,skip=10.6,font=\bfseries](309,401.6)
+E
+R
+C
+\mbox{}
+G
+S
+Rs
+P
+Rn
+D
+B
+I
+Rp
+\end{txt}
+\begin{txt}[size=8.24,skip=10.6](333,401.6)
+Elementwise
+Reduce
+Contraction
+\mbox{}
+Gather
+Slice
+Reshape
+Permute
+Rename
+declared
+bypassed
+Instance
+Repeat
+\end{txt}
+\begin{txt}[size=8.24,skip=10.6](390,401.6)
+the operand with more axes
+axes(x) − [axis]
+(axes(a) − over) ++
+  (axes(b) − over − axes(a))
+axes(index) ++ axes(table)[1:]
+axis replaced by to\_axis
+to
+axes(x) permuted by perm
+from replaced by to
+out
+the type of input 0
+the def's result under the axis binding
+the member's; map mode is EXPERIMENTAL
+\end{txt}
+\input{figures/inference-rules}
+
+%% ---- diagnostics ----------------------------------------------------
+\begin{txt}(305.8,612)
+Diagnostics are never stored. The codes are stable:
+\end{txt}
+\begin{txt}[size=8.24,skip=10.6,font=\ttfamily](309,625)
+TN-E01
+TN-E02
+TN-E03
+TN-E04
+TN-E05
+\end{txt}
+\begin{txt}[size=8.24,skip=10.6](345,625)
+axis mismatch
+unknown axis
+extent mismatch
+dtype mismatch
+missing input
+\end{txt}
+\begin{txt}[size=8.24,skip=10.6,font=\ttfamily](443,625)
+TN-E06
+TN-E07
+TN-E08
+TN-E09
+TN-E10
+\end{txt}
+\begin{txt}[size=8.24,skip=10.6](479,625)
+unbound source
+a cycle
+invalid name
+TEL compile error
+near match to a def
+\end{txt}
+
+%% ---- a contraction lowered ------------------------------------------
+\begin{txt}(305.8,682)
+Lowered, node 6 becomes a TGTF \textbf{contract}:
+\end{txt}
+\input{figures/contraction-signature}
+\begin{txt}[size=8.24,skip=10.6,font=\ttfamily](368,703)
+B T D , D V -> B T V
+\end{txt}
+\begin{txt}[size=8.24,skip=10.6](368,717)
+I   B, T    2 × 8 = 16
+J   V        6
+K   D        4
+shared: none, extent 1
+cost 1 × 16 × 6 × 4 = 384
+96 elements; axis B has role I
+\end{txt}
+
+\end{refpage}

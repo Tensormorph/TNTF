@@ -1,0 +1,36 @@
+%% ---------------------------------------------------------------------
+%%  morph-chain (page 5, left column): Morph network 3 "W morphs",
+%%  owned by node 5 (17.5, 17.6).  Nodes 40 A (TargetTensor), 41 B
+%%  (SourceTensor, revision 9f1c0d3), 42 C1 (Levels, fields.label
+%%  "Range & Gamma 1"), 43 C2 (Blend, "Blend 1", inputs 42 then 41) and
+%%  44 W_eff (Output).  Thick wires are the backdrop chain A, C1, C2,
+%%  W_eff (E-MOR-02); the thin wire is C2's source.  Every node is typed
+%%  like the owner, f32 [D,V], whose extents are static, so every socket
+%%  is a circle (5.5).  The Output draws no output socket.
+%% ---------------------------------------------------------------------
+\begin{scope}
+  \filldraw[fill=cMorphSub,draw=black!40,line width=0.6bp,rounded corners=4bp]
+    (19,114) rectangle (293.5,206);
+  \cnode[id=A,w=38,h=24,cat=catSource,type=Target,out=c](28,140){A}
+  \cnode[id=C1,w=46,h=24,cat=catMorph,type=Levels,ins={c},out=c](88,140){C1}
+  \cnode[id=C2,w=46,h=24,cat=catMorph,type=Blend,ins={c,c},out=c](156,140){C2}
+  \cnode[id=W,w=50,h=24,cat=catIo,type=Output,ins={c},out=n](224,140){W\_eff}
+  \cnode[id=B,w=38,h=24,cat=catSource,type=Source,out=c](72,176){B}
+  \wire[backdrop](A-out)(C1-in1)
+  \wire[backdrop](C1-out)(C2-in1)
+  \wire[backdrop](C2-out)(W-in1)
+  \wire(B-out)(C2-in2)
+  % fields.label above the two morphs, node ids below every node
+  \begin{scope}[every node/.style={lbl,anchor=base}]
+    \node at (111,135) {Range \& Gamma 1};
+    \node at (179,135) {Blend 1};
+  \end{scope}
+  \begin{scope}[every node/.style={glbl,anchor=base}]
+    \node at (47,172.6)  {40};
+    \node at (111,172.6) {42};
+    \node at (179,172.6) {43};
+    \node at (249,172.6) {44};
+    \node[anchor=base east] at (68,191) {41};
+  \end{scope}
+  \node[glbl,anchor=base east] at (288,200) {network 3, owner node 5};
+\end{scope}

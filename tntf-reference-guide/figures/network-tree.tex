@@ -1,0 +1,71 @@
+%% ---------------------------------------------------------------------
+%%  network-tree (page 3, left column): the four networks of the spec's
+%%  complete manifest (17.6) and who owns them (7.1 to 7.3).  Network 0
+%%  is the root (graph, owner null); 1 and 2 are the bodies of def 0
+%%  LayerNorm and def 1 Block (owner {"def": id}); 3 is the Morph
+%%  network "W morphs" owned by node 5 W.  Box titles give the id, the
+%%  context and the owner ({"def": 1} is written "def 1").  Dashed arrows go from an
+%%  instance or repeat to the body it uses: node 3 "blocks" repeats def
+%%  1 twice, node 4 "ln_f" and node 32 "ln_1" use def 0.  Nodes 11 to
+%%  22 of network 1 are summed up as "9 ops" plus three bound slots.
+%% ---------------------------------------------------------------------
+\begin{scope}
+  % \chip{x}{y}{w}{fill}{label}: a node, 12 high
+  \newcommand\chip[5]{\filldraw[fill=#4,draw=black!65,line width=0.6bp,
+      rounded corners=1.5bp] (#1,#2) rectangle ++(#3,12);
+    \node[mlbl,anchor=base] at (#1+#3/2,#2+8.9) {#5};}
+  \newcommand\net[5]{% {x0}{y0}{x1}{y1}{title}
+    \filldraw[fill=white,draw=black!55,line width=0.8bp,rounded corners=3bp]
+      (#1,#2) rectangle (#3,#4);
+    \node[lbl,anchor=base west] at (#1+4,#2+10) {#5};}
+  % network 0, the root
+  \net{22}{176}{290}{226}{\textbf{0}  graph \code{"demo"}, owner null}
+  \chip{28}{190}{24}{catIo}{X\_0}
+  \chip{64}{190}{36}{catStruct}{blocks}
+  \chip{110}{190}{28}{catStruct}{ln\_f}
+  \chip{168}{190}{36}{catMm}{logits}
+  \chip{214}{190}{34}{catIo}{out}
+  \chip{28}{208}{32}{catSource}{c\_eps}
+  \chip{146}{208}{14}{catSource}{W}
+  \begin{scope}[wire,line width=0.7bp]
+    \draw (52,196) -- (64,196);
+    \draw (100,196) -- (110,196);
+    \draw (138,196) -- (168,196);
+    \draw (204,196) -- (214,196);
+    \draw (160,214) to[out=0,in=180] (168,199);
+  \end{scope}
+  % network 2, the body of def 1 Block
+  \net{22}{240}{104}{300}{\textbf{2}  graph, def 1}
+  \chip{28}{254}{14}{catIo}{x}
+  \chip{54}{254}{30}{catStruct}{ln\_1}
+  \chip{28}{272}{22}{catSource}{eps}
+  \chip{54}{272}{20}{catArith}{out}
+  \chip{78}{272}{22}{catIo}{gout}
+  % network 1, the body of def 0 LayerNorm
+  \net{112}{240}{198}{300}{\textbf{1}  graph, def 0}
+  \chip{118}{254}{14}{catIo}{x}
+  \chip{136}{254}{22}{catSource}{eps}
+  \chip{162}{254}{12}{catSource}{g}
+  \chip{178}{254}{12}{catSource}{b}
+  \chip{118}{272}{46}{catArith}{9 ops}
+  \chip{168}{272}{24}{catIo}{gout}
+  % network 3, the Morph network of node 5 W
+  \net{206}{240}{290}{300}{\textbf{3}  morph, node 5}
+  \chip{212}{254}{12}{catIo}{A}
+  \chip{212}{272}{12}{catSource}{B}
+  \chip{230}{254}{16}{catMorph}{C1}
+  \chip{252}{254}{16}{catMorph}{C2}
+  \chip{252}{272}{32}{catIo}{W\_eff}
+  % uses of a def body, and the owner of the Morph network
+  \begin{scope}[fig arrow,dashed]
+    \draw (82,202) -- (82,240);
+    \draw (124,202) -- (130,240);
+    \draw (84,260) -- (112,260);
+  \end{scope}
+  \draw[fig arrow,arrowgreen] (232,240) .. controls (226,226) .. (161,219);
+  \begin{scope}[every node/.style={glbl}]
+    \node[anchor=base east] at (79,234) {def 1, × 2};
+    \node[anchor=base west] at (131,234) {def 0};
+    \node[anchor=base west] at (236,234) {owner};
+  \end{scope}
+\end{scope}

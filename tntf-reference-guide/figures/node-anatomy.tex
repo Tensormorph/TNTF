@@ -1,0 +1,41 @@
+%% ---------------------------------------------------------------------
+%%  node-anatomy (page 2, left column): node 6 "logits" of the spec's
+%%  complete manifest (17.6) as the editor draws it, with an arrow from
+%%  each field of its record (the listing on the page) to what it
+%%  becomes on the canvas.  Fields: 6.1.  Sockets: 5.5 -- input a reads
+%%  Xf[B,T,D] (B and T symbolic: a diamond), input b reads W[D,V] (both
+%%  extents static: a circle), the output [B,T,V] is symbolic (a
+%%  diamond).  Its type f32 [B,T,V] is inferred by rule C (17.3), so the
+%%  record has no "out".  types[8] is tm::Contraction::1 (17.6).
+%% ---------------------------------------------------------------------
+\begin{scope}
+  % the node, drawn field by field
+  \filldraw[fill=catMm,draw=black!75,line width=0.8bp,rounded corners=2.5bp]
+    (200,86) rectangle (286,152);
+  \draw[black!45,line width=0.5bp] (200,99) -- (286,99) (200,138) -- (286,138);
+  \node[mlbl,anchor=base] at (243,95.6) {logits};
+  \node[lbl,anchor=base,text=cDarkGray] at (243,109) {Contraction};
+  \node[lbl,anchor=base west] at (206,121.8) {a};
+  \node[lbl,anchor=base west] at (206,133.8) {b};
+  \node[lbl,anchor=base] at (243,148) {over \texttt{D}};
+  % wires from node 4 (Xf) and node 5 (W)
+  \draw[wire] (186,119) -- (200,119) (186,131) -- (200,131);
+  \filldraw[fill=black!75,draw=black!85,line width=0.5bp]
+    (182.7,119) -- (186,115.7) -- (189.3,119) -- (186,122.3) -- cycle;
+  \filldraw[fill=black!75,draw=black!85,line width=0.5bp]
+    (186,131) circle[radius=2.6bp];
+  \filldraw[fill=black!75,draw=black!85,line width=0.5bp]
+    (196.7,119) -- (200,115.7) -- (203.3,119) -- (200,122.3) -- cycle;
+  \filldraw[fill=black!75,draw=black!85,line width=0.5bp]
+    (200,131) circle[radius=2.6bp];
+  \filldraw[fill=black!75,draw=black!85,line width=0.5bp]
+    (282.7,119) -- (286,115.7) -- (289.3,119) -- (286,122.3) -- cycle;
+  \node[mlbl,anchor=base,text=cDarkGray] at (243,160.6) {f32 [B,T,V]};
+  \node[glbl,anchor=base] at (243,171.2) {inferred, rule C};
+  % fields -> canvas
+  \draw[ref arrow small] (114,105.5) .. controls (160,105.5) and (180,92.5) .. (224,92.5);
+  \draw[ref arrow small] (79,115.8)  .. controls (150,115.8) and (180,106) .. (218,106);
+  \draw[ref arrow small] (143,126.1) .. controls (160,126.1) and (165,119) .. (181,119);
+  \draw[ref arrow small] (148,136.4) .. controls (162,136.4) and (166,131) .. (181,131);
+  \draw[ref arrow small] (158,157)   .. controls (190,157) and (200,145.5) .. (226,145.5);
+\end{scope}

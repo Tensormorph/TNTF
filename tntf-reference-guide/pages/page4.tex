@@ -1,0 +1,205 @@
+%% =====================================================================
+%%  Page 4 -- subnetworks and digital assets
+%%  (defs, instances, repeats | shared defs and libraries | two figures)
+%%  Coordinates: points from the top-left corner of the page (see sty).
+%% =====================================================================
+\begin{refpage}{4}
+
+\panel{cDef}(15.2,23)(297.2,562)          % left:  defs, instances, repeats
+\panel{cType}(300.9,23)(582.8,562)        % right: shared defs and libraries
+\panel{cDefSub}(15.2,566)(582.8,776.2)    % bottom: the two figures
+
+%% =====================================================================
+%%  LEFT COLUMN: defs, instances, repeats
+%% =====================================================================
+\begin{txt}[size=14.42,font=\bfseries](20.8,37.7)
+defs, instances, repeats
+\end{txt}
+\begin{txt}(20.8,53.6)
+A repeated module is a \textbf{def}: a body stored once,
+used by instances and repeats. TNTF stores the
+composite and derives the flat graph.
+\end{txt}
+\panel{codegray}(19,88)(293.5,145)
+\begin{json}(22,98)
+|"defs"|: [{|"id"|: 0, |"name"|: "local::LayerNorm::1",
+  |"display"|: "LayerNorm", |"context"|: "graph",
+  |"origin"|: "module", |"axisVars"|: ["A1"],
+  |"recognizer"|: {|"moduleType"|: "LayerNorm"},
+  |"body"|: 1}, ...],
+\end{json}
+\begin{txt}(20.8,162)
+The interface is read from the body: its Group
+Input nodes are the data slots, its Parameter,
+Buffer and Constant nodes the bound slots, and
+what feeds its one Group Output the result.
+\end{txt}
+
+%% ---- an instance (8.2) ----------------------------------------------
+\panel{codegray}(19,210)(293.5,277)
+\begin{json}(22,220)
+{|"id"|: 32, |"network"|: 2, |"name"|: "ln_1", |"type"|: 9,
+ |"def"|: 0, |"order"|: 2, |"tensor"|: "N1_{i}",
+ |"inputs"|: [{|"node"|: 30}], |"axes"|: {|"A1"|: "D"},
+ |"bind"|: [{|"slot"|: 11, |"node"|: 31}],
+ |"names"|: [{|"node"|: 12, |"name"|: "g1_{i}"},
+           {|"node"|: 13, |"name"|: "b1_{i}"}]}
+\end{json}
+\begin{txt}(20.8,293)
+\textbf{name} is the path segment, \textbf{tensor} the output's
+TEL name. \textbf{axes} binds axis variables, \textbf{bind}
+wires a bound slot to a source of this network.
+\end{txt}
+
+%% ---- a repeat (8.3) -------------------------------------------------
+\panel{codegray}(19,328)(293.5,364)
+\begin{json}(22,338)
+{|"id"|: 3, |"name"|: "blocks", |"type"|: 10, |"def"|: 1,
+ |"count"|: 2, |"var"|: "i", |"carry"|: 30,
+ |"tensor"|: "X_{i+1}", |"scope"|: "h", ...}
+\end{json}
+\begin{txt}(20.8,381)
+Member 0 reads the repeat's input 0 on its carried
+slot 30, and each later member the previous one's
+output. In map mode (EXPERIMENTAL) members
+share inputs and stack on a lane axis.
+\end{txt}
+
+%% ---- flat names and overrides (8.4) ---------------------------------
+\begin{txt}(20.8,440)
+A body node's flat name is the first that applies:
+1  a \textbf{names} entry: g1\_\{i\}, so g1\_0
+2  a slot wired by \textbf{bind}: the source, c\_eps
+3  the body's result: the \textbf{tensor}, Xf
+4  else \textbf{tensor}.name: Xf.normalized
+\end{txt}
+\begin{txt}(20.8,510)
+Overrides set flags for one occurrence of a
+shared body, as in the spec's example:
+\end{txt}
+\panel{codegray}(19,529)(293.5,555)
+\begin{json}(22,539)
+{|"overrides"|: [{|"at"|: [[6, 2], 14], |"node"|: 27,
+                |"flags"|: {|"bypass"|: true}}]}
+\end{json}
+
+%% =====================================================================
+%%  RIGHT COLUMN: shared defs and libraries
+%% =====================================================================
+\begin{txt}[size=14.42,font=\bfseries](306.6,37.7)
+shared defs and libraries
+\end{txt}
+\begin{txt}(305.8,53.6)
+A def's users are its occurrences, repeats counted
+by \textbf{count}: def 0 has 2 × 1 + 1 = 3. A structural
+edit in a shared body is refused:
+\end{txt}
+\panel{codegray}(304.6,88)(579.1,124)
+\begin{json}(308.6,98)
+mean_ is inside LayerNorm (3 users): changing a
+shared def's structure needs Make single user or
+Ungroup
+\end{json}
+\begin{txt}(305.8,141)
+A \textbf{set} of fn or type writes the body once, so it
+changes every user (edit all <N>). \textbf{Make single}
+\textbf{user} copies the def as <name><n>, version 1,
+for one instance. \textbf{Replace Body} raises the
+version and keeps the old body in \textbf{alternatives}.
+\end{txt}
+\begin{txt}(305.8,211)
+Proposed (open question 7): nothing upgrades on
+load, and unlike Houdini no instance is unlocked
+and no upgrade handler runs: a handler is code.
+\end{txt}
+
+%% ---- promoted parameters (8.6) --------------------------------------
+\begin{txt}(305.8,256)
+\textbf{Promoted parameters} (EXPERIMENTAL): \textbf{params}
+lists name, kind and default; a body field reads
+\code{\{"param": "lambda"\}}, an instance sets lambda in
+its fields, and one value can drive several fields.
+\end{txt}
+
+%% ---- recognition (8.7) ----------------------------------------------
+\begin{txt}(305.8,314)
+Raising recognizes structure once and stores it:
+face, signature, repeat, regions. Opening never
+runs it. An operation's signature reads
+\end{txt}
+\panel{codegray}(304.6,346)(579.1,372)
+\begin{json}(308.6,356)
+<type>.<fn>(<input tokens>)<fields>
+  -><dtype>[<axis tokens>]
+\end{json}
+\begin{txt}(305.8,388)
+with axis names renamed a0, a1, ... The shipped
+templates are TokenEmbedding, PositionEmbedding,
+GPT2Embeddings, LayerNorm, CausalSelfAttention,
+TransformerBlock, Linear, LinearTied, GPT2GELU,
+MLP, Transformer, LayerNormCore and Softmax.
+\end{txt}
+\begin{txt}(305.8,458)
+A region def with \textbf{lowersTo} lowers to one TGTF
+\textbf{normalize}. A near match is TN-E10. A local name
+that is a TEL word gets an underscore: mean\_.
+\end{txt}
+
+%% ---- libraries (8.8) ------------------------------------------------
+\begin{txt}(305.8,502)
+A library (asset.kind library) holds types and
+defs with their bodies, and no root network.
+Export Group writes <Def>.lib.tntf; Import Group
+adds its defs in one \textbf{library} edit. Documents copy
+the defs they use and open without libraries.
+\end{txt}
+
+%% =====================================================================
+%%  BOTTOM: the LayerNorm body | what a repeat saves
+%% =====================================================================
+\begin{txt}(24,581)
+\textbf{Def 0's body} under A1 = D, all f32
+\end{txt}
+\begin{txt}(305.8,581)
+3 users bind A1 to D: rule I infers it once
+\end{txt}
+\input{figures/layernorm-def}
+\input{figures/repeat-expansion}
+\begin{txt}[size=8.24,skip=10.6,font=\bfseries](292,692)
+occurrence
+\end{txt}
+\begin{txt}[size=8.24,skip=10.6,font=\bfseries](420,692)
+flat name
+\end{txt}
+\begin{txt}[size=8.24,skip=10.6,font=\bfseries](498,692)
+key
+\end{txt}
+\begin{txt}[size=8.24,skip=10.6,font=\ttfamily](292,702.6)
+/blocks/0/out
+/blocks/1/out
+/blocks/0/ln\_1/y
+/blocks/1/ln\_1/normalized
+/blocks/0/ln\_1/g
+/blocks/1/ln\_1/b
+/blocks/0/ln\_1/eps
+\end{txt}
+\begin{txt}[size=8.24,skip=10.6,font=\ttfamily](420,702.6)
+X\_1
+X\_2
+N1\_0
+N1\_1.normalized
+g1\_0
+b1\_1
+c\_eps
+\end{txt}
+\begin{txt}[size=8.24,skip=10.6,font=\ttfamily](498,702.6)
+-
+-
+-
+-
+h.0.ln\_1.weight
+h.1.ln\_1.bias
+inline
+\end{txt}
+
+\end{refpage}

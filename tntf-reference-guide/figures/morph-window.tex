@@ -1,0 +1,44 @@
+%% ---------------------------------------------------------------------
+%%  morph-window (page 5, right column): the arithmetic of 17.5 on the
+%%  window of row 0, columns 0 to 3 of W.  Every number is the spec's:
+%%  C1 [0.5, -1.0, 0.25, 2.0] and L2 [1, 1, 1, 1] are taken as given;
+%%  R2 = fill x L2 (mode normal, fill 1); M [1, 1, 0, 0] reads the region
+%%  rows 0 to 1, columns 0 to 2 as half-open (the example's assumption,
+%%  open question 5); Md = 1 - 0.5 x (1 - M) = [1, 1, 0.5, 0.5]; K2 = 1
+%%  (clip off); weight = 0.5 x Md x K2 = [0.5, 0.5, 0.25, 0.25];
+%%  C2 = W_eff = C1 + weight x (R2 - C1) = [0.75, 0.0, 0.4375, 1.75].
+%%  Value rows are heat cells, 40 % of heatPos or heatNeg per unit of
+%%  magnitude; the weight rows M, Md and weight are gray, 30 % per unit.
+%% ---------------------------------------------------------------------
+\begin{scope}
+  % \wcell{column}{row top}{fill}{value}
+  \newcommand\wcell[4]{%
+    \filldraw[fill=#3,draw=black!55,line width=0.5bp]
+      (338+32*#1,#2) rectangle ++(30,13);
+    \node[lbl,anchor=base] at (353+32*#1,#2+9.4) {#4};}
+  % \wrow{row top}{name}{reason}
+  \newcommand\wrow[3]{%
+    \node[mlbl,anchor=base west] at (305.8,#1+9.4) {#2};
+    \node[glbl,anchor=base west] at (472,#1+9.4) {#3};}
+  \wrow{230}{C1}{given: the library's body}
+  \wcell{0}{230}{heatPos!20}{0.5}  \wcell{1}{230}{heatNeg!40}{−1.0}
+  \wcell{2}{230}{heatPos!10}{0.25} \wcell{3}{230}{heatPos!80}{2.0}
+  \wrow{246}{L2}{given: B at 9f1c0d3}
+  \foreach \k in {0,...,3} {\wcell{\k}{246}{heatPos!40}{1}}
+  \wrow{262}{R2}{normal: fill × L2}
+  \foreach \k in {0,...,3} {\wcell{\k}{262}{heatPos!40}{1}}
+  \wrow{278}{M}{region, half-open *}
+  \wcell{0}{278}{black!30}{1} \wcell{1}{278}{black!30}{1}
+  \wcell{2}{278}{white}{0}    \wcell{3}{278}{white}{0}
+  \wrow{294}{Md}{1 − 0.5 × (1 − M)}
+  \wcell{0}{294}{black!30}{1}   \wcell{1}{294}{black!30}{1}
+  \wcell{2}{294}{black!15}{0.5} \wcell{3}{294}{black!15}{0.5}
+  \wrow{310}{weight}{0.5 × Md × K2}
+  \wcell{0}{310}{black!15}{0.5}  \wcell{1}{310}{black!15}{0.5}
+  \wcell{2}{310}{black!8}{0.25}  \wcell{3}{310}{black!8}{0.25}
+  \wrow{326}{C2}{C1 + weight × (R2 − C1)}
+  \wcell{0}{326}{heatPos!30}{0.75}   \wcell{1}{326}{white}{0.0}
+  \wcell{2}{326}{heatPos!18}{0.4375} \wcell{3}{326}{heatPos!70}{1.75}
+  % the result row: W_eff
+  \draw[black!80,line width=1.1bp] (337.5,325.5) rectangle (466.5,339.5);
+\end{scope}

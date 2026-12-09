@@ -1,0 +1,248 @@
+%% =====================================================================
+%%  Page 7 -- TEL projections  |  layout and presentation
+%%  Coordinates: points from the top-left corner of the page (see sty).
+%%  The TEL text is printed by the prototype (nodes/tel.js, printFlat and
+%%  printStructured) from viewport/graphs/demo.tntf; lines are copied
+%%  verbatim, and the gray lines mark what is left out.
+%% =====================================================================
+\begin{refpage}{7}
+
+\panel{cPanel}(15.2,23)(297.2,776.2)     % left:  TEL projections
+\panel{cLayout}(300.9,23)(582.8,776.2)   % right: layout and presentation
+
+%% =====================================================================
+%%  LEFT COLUMN: TEL projections
+%% =====================================================================
+\begin{txt}[size=14.42,font=\bfseries](20.8,37.7)
+TEL projections
+\end{txt}
+\begin{txt}(20.8,53.6)
+The network is the source of truth: TEL and LaTeX
+are printed from it. A file stores TEL only where a
+user typed it into a field.
+\end{txt}
+\panel{cPanelSub}(18.9,88)(293.5,136)
+\begin{txt}[size=8.24,skip=10.6,font=\bfseries](24,99)
+\mbox{}
+\end{txt}
+\begin{txt}[size=8.24,skip=10.6,font=\bfseries](52,99)
+form
+\end{txt}
+\begin{txt}[size=8.24,skip=10.6,font=\bfseries](176,99)
+printed from
+\end{txt}
+\begin{txt}[size=8.24,skip=10.6,font=\bfseries](24,109.6)
+T♭
+T
+L
+\end{txt}
+\begin{txt}[size=8.24,skip=10.6](52,109.6)
+flat: a statement per op
+grouped: a text per def
+LaTeX
+\end{txt}
+\begin{txt}[size=8.24,skip=10.6](176,109.6)
+the expanded network
+defs, instances, repeats
+T♭
+\end{txt}
+\begin{txt}(20.8,152)
+T♭ and T are edit sources, L never. T♭ prints axis
+lines, declarations and statements; a bypassed
+node or one with an open input is left out. For the
+demo, the prototype prints 74 lines:
+\end{txt}
+
+%% ---- T flat (excerpt) -----------------------------------------------
+\panel{codegray}(19,198)(293.5,336)
+\begin{json}(22,208)
+axis B
+axis T
+axis D = 4
+axis V = 6
+X_0 : f32[B,T,D]
+\end{json}
+\begin{json}(22,269.8)
+c_eps : f32
+c_eps := 0.00001
+\end{json}
+\begin{json}(22,300.7)
+Xf_normalized = Xf_centered * Xf_rstd
+Xf_scaled = Xf_normalized * Xf_g
+Xf = Xf_scaled + Xf_b
+logits = Xf @ W
+\end{json}
+\begin{txt}[size=8.24,skip=10.3,color=cLabelGray](22,259.5)
+... 40 declarations in all, 39 tensors
+\end{txt}
+\begin{txt}[size=8.24,skip=10.3,color=cLabelGray](22,290.4)
+... 30 statements, one per operation
+\end{txt}
+\begin{txt}[size=8.24,skip=10.3,color=cLabelGray](215,218.3)
+4 axis lines
+\end{txt}
+
+%% ---- T grouped (excerpt) --------------------------------------------
+\begin{txt}(20.8,352)
+T prints one text per def, then the calls.
+Expanding every call MUST give T♭ again,
+character for character:
+\end{txt}
+\panel{codegray}(19,385)(293.5,524)
+\begin{json}(22,395)
+LayerNorm(X_0, eps, g, b) := scaled + b where
+  mean_ := mean(X_0, axis=D)
+  centered := X_0 - mean_
+  sq := centered * centered
+  var := mean(sq, axis=D)
+  shifted := var + eps
+  rstd := rsqrt(shifted)
+  normalized := centered * rstd
+  scaled := normalized * g
+\end{json}
+\begin{txt}[size=8.24,skip=10.3,color=cLabelGray](22,487.7)
+... Block, Blocks, the axis lines, the declarations
+\end{txt}
+\begin{json}(22,498)
+X_2 = Blocks(X_0, c_eps, g1_0, b1_0, g1_1, b1_1)
+Xf = LayerNorm(X_2, c_eps, Xf_g, Xf_b)
+logits = Xf @ W
+\end{json}
+
+%% ---- stored TEL, drafts, names, Verify (12.2 to 12.5) ---------------
+\begin{txt}(20.8,541)
+Stored TEL has three places: an Expression
+morph's text, an init term with fn tel, and a tel
+field value. It is parsed, never run (E-TEL-01).
+\end{txt}
+\begin{txt}(20.8,585)
+An applied draft is one batch, "TEL edit", diffed
+by output symbol: a changed right side is a \textbf{set}
+and a \textbf{link}, a new left side an \textbf{add}, a gone one a
+\textbf{remove}, and a new name a \textbf{remove} and an \textbf{add}.
+\end{txt}
+\begin{txt}(20.8,642)
+Σ, the symbol table, is an index queried per
+module: TEL id, glyph, type, producer, module and
+β (the binding) all derive from the file.
+\end{txt}
+\begin{txt}(20.8,686)
+Verify reports, never repairs: D1 and D2 round
+trip T♭ and T, D3 compiles, D4 decodes L, D5 checks
+stored equations, and D6 is numeric: unedited, it
+passes when base.verification passed; after an
+edit it reports "not re-verified". f32 tolerance:
+1.3e-6 relative, 1e-5 absolute.
+\end{txt}
+
+%% =====================================================================
+%%  RIGHT COLUMN: layout and presentation
+%% =====================================================================
+\begin{txt}[size=14.42,font=\bfseries](306.6,37.7)
+layout and presentation
+\end{txt}
+\begin{txt}(305.8,53.6)
+Layout is document data in its own layer and
+never changes what a network means. View state
+never enters the file. The demo's layout:
+\end{txt}
+\panel{codegray}(304.6,88)(579.1,134)
+\begin{json}(308.6,98)
+{|"id"|: 0, |"network"|: 0, |"direction"|: "RIGHT",
+ |"pins"|: [{|"node"|: 3, |"x"|: 240, |"y"|: 0}],
+ |"frames"|: [], |"reroutes"|: [],
+ |"display"|: {|"node"|: 6}, |"templates"|: []}
+\end{json}
+\input{figures/canvas-layout}
+\begin{txt}(305.8,274)
+Only node 3 is pinned; the other positions are
+computed, a layered layout in model order. The
+display mark (EXPERIMENTAL) names node 6.
+* Illustrations: the demo has no frame or reroute.
+\end{txt}
+
+%% ---- the layout record (13.1) ---------------------------------------
+\panel{cLayoutSub}(304.6,322)(579.1,432)
+\begin{txt}[size=8.24,skip=10.6,font=\bfseries](309.6,333)
+field
+\end{txt}
+\begin{txt}[size=8.24,skip=10.6,font=\bfseries](386,333)
+holds
+\end{txt}
+\begin{txt}[size=8.24,skip=10.6,font=\ttfamily](309.6,343.6)
+direction
+pins
+frames
+reroutes
+notes
+collapsedNodes
+hiddenSockets
+display
+opening
+\end{txt}
+\begin{txt}[size=8.24,skip=10.6](386,343.6)
+RIGHT, the default, or DOWN (proposed)
+\{node, at?, by?, x, y\}
+\{id, label, members, color?\}
+\{id, to, at?, port or slot, seq, x, y\}
+sticky notes (EXPERIMENTAL)
+nodes drawn collapsed
+\{node, at?, port\}
+and templates: marks (EXPERIMENTAL)
+\{collapsed, weights\}
+\end{txt}
+\begin{txt}(305.8,448)
+A network has at most one layout (E-LAY-01), and
+item ids come from asset.nextId.
+\end{txt}
+
+%% ---- layout keys (13.2) ---------------------------------------------
+\begin{txt}(305.8,479)
+A layout key is \code{\{"node": id\}}, with \textbf{at} for one
+occurrence of a shared body: every drawn thing is
+a node record. A pin without \textbf{at} applies to every
+occurrence, and a repeat index may be "*".
+\end{txt}
+\panel{cLayoutSub}(304.6,527)(579.1,595)
+\begin{txt}[size=8.24,skip=10.6,font=\bfseries](309.6,538)
+canvas key today
+\end{txt}
+\begin{txt}[size=8.24,skip=10.6,font=\bfseries](418,538)
+TNTF node
+\end{txt}
+\begin{txt}[size=8.24,skip=10.6,font=\ttfamily](309.6,548.6)
+n:<out>
+src:<tensor>@<op>
+in:<t>, out:<t>
+g:<group>
+gin, gout
+\end{txt}
+\begin{txt}[size=8.24,skip=10.6](418,548.6)
+the operator node
+the source, by its consumer
+Model Input or Output
+the instance or repeat
+Group Input or Output
+\end{txt}
+
+%% ---- organization, marks, opening, view state (13.3 to 13.6) --------
+\begin{txt}(305.8,609)
+Frames, reroutes and notes are layout records,
+never nodes: no canonical form, revision or cook
+sees them. Frames nest as a forest (E-LAY-04);
+colours on frames and notes are EXPERIMENTAL.
+\end{txt}
+\begin{txt}(305.8,666)
+\textbf{display} names the node the viewport shows and
+\textbf{templates} the ghosts. Setting one is a \textbf{layout}
+edit, and it may start a cook.
+\end{txt}
+\begin{txt}(305.8,710)
+\textbf{opening} holds the folds and the Weights overlay
+an importer wrote; without it, groups of depth 3
+or more open folded. Layout is what a second
+person must see the same way. Folds after opening,
+the camera and the selection are view state.
+\end{txt}
+
+\end{refpage}

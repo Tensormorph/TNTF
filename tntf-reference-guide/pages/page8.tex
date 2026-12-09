@@ -1,0 +1,267 @@
+%% =====================================================================
+%%  Page 8 -- scale  |  pipeline  |  validation and security
+%%  Coordinates: points from the top-left corner of the page (see sty).
+%%  The rule counts of 15.2 were recounted from the rule table: 66 rules,
+%%  14 at level P, per family as printed.
+%% =====================================================================
+\begin{refpage}{8}
+
+\panel{cNetwork}(15.2,23)(297.2,562)     % left:  scale
+\panel{cStore}(300.9,23)(582.8,562)      % right: pipeline
+\panel{cPanel}(15.2,566)(582.8,776.2)    % bottom: validation | security
+\panel{white}(18.9,645)(293.5,681)       %   rules per family
+\panel{white}(304.6,614)(579.1,737)      %   threats
+
+%% =====================================================================
+%%  LEFT COLUMN: scale
+%% =====================================================================
+\begin{txt}[size=14.42,font=\bfseries](20.8,37.7)
+scale
+\end{txt}
+\begin{txt}(20.8,53.6)
+The manifest grows with unique structure and with
+what a user changed, not with layers or parameters.
+\end{txt}
+\input{figures/record-counts}
+\begin{txt}(20.8,170)
+distilgpt2 has 385 operations, 475 tensors, 13
+defs, 85 instances and one repeat of 6. Sharing
+drops 5 of 6 block bodies, the second LayerNorm
+and 3 of 4 Linear bodies in a block.
+\end{txt}
+\begin{txt}(20.8,227)
+Node records grow with each def's body, counted
+once; inference and the canonical hash with defs
+× axis bindings. Opening reads the root and the
+def records only, and a flat TGTF grows with
+occurrences.
+\end{txt}
+\begin{txt}(20.8,297)
+A dense 8B model, 32 layers assumed: a flat TGTF
+of about 6,700 records (1.3 MB) against about 200
+in TNTF (40 KB, an estimate). 64 layers change one
+integer.
+\end{txt}
+\begin{txt}(20.8,354)
+DeepSeek-V3 has 58 × (256 + 1) = 14,906 expert
+occurrences: 234,082 flat records (about 47 MB)
+against about 300 in TNTF (60 KB, an estimate).
+Map repeats are EXPERIMENTAL; without them, the
+experts are 14,906 instances, about 3 MB in parts.
+\end{txt}
+\begin{txt}(20.8,424)
+For the editor, a def is TGTF's stored layer and a
+repeat its count. Lazy lowering (EXPERIMENTAL)
+emits the TGTF part of one module.
+\end{txt}
+
+%% ---- budgets (14.6) -------------------------------------------------
+\panel{cNetworkSub}(18.9,462)(293.5,543)
+\begin{txt}[size=8.24,skip=10.6,font=\bfseries](24,473)
+budget
+\end{txt}
+\begin{txt}[size=8.24,skip=10.6,font=\bfseries](160,473)
+target
+\end{txt}
+\begin{txt}[size=8.24,skip=10.6](24,483.6)
+root manifest, each part
+weights read to open, edit
+inference, distilgpt2
+a menu, DeepSeek-V3 size
+bypass chain, nesting
+inline constant, undo
+\end{txt}
+\begin{txt}[size=8.24,skip=10.6](160,483.6)
+8 MB uncompressed
+0 bytes
+under 50 ms
+16 ms, 95th percentile
+64 nodes, 6 references
+64 elements, 200 steps
+\end{txt}
+
+%% =====================================================================
+%%  RIGHT COLUMN: pipeline
+%% =====================================================================
+\begin{txt}[size=14.42,font=\bfseries](306.6,37.7)
+pipeline
+\end{txt}
+\begin{txt}(305.8,53.6)
+From PyTorch, export a TGTF and raise it (A7), or
+walk the exported graph directly: nodes by the
+table below, recognition, safetensors. Module
+stacks become instance paths; whatever cannot be
+lowered is an Opaque node.
+\end{txt}
+\panel{white}(304.6,122)(579.1,247)
+\begin{txt}[size=8.24,skip=10.6,font=\bfseries](309.6,133)
+TGTF
+\end{txt}
+\begin{txt}[size=8.24,skip=10.6,font=\bfseries](368,133)
+TNTF node
+\end{txt}
+\begin{txt}[size=8.24,skip=10.6,font=\bfseries](452,133)
+when, else foreign
+\end{txt}
+\begin{txt}[size=8.24,skip=10.6,font=\ttfamily](309.6,143.6)
+contract
+reduce
+map
+normalize
+permute
+reshape
+slice
+gather
+expand ...
+opaque
+\end{txt}
+\begin{txt}[size=8.24,skip=10.6](368,143.6)
+Contraction
+Reduce
+Elementwise
+region instance
+Permute
+Rename, Reshape
+Slice
+Gather
+tgtf::<op>::1
+Opaque
+\end{txt}
+\begin{txt}[size=8.24,skip=10.6](452,143.6)
+symbols map to axes
+one symbol; mean, sum, max
+fn in the catalogue
+softmax or layernorm
+always
+always
+one dimension, step 1
+i64 index, axis 0
+foreign in 0.1
+always; origin kept
+\end{txt}
+\begin{txt}(305.8,263)
+expand ... is expand, concat, stack, split, diagonal
+and scatter. Raise keeps origin and hash; the ids
+go to an id map (EXPERIMENTAL). Presentation
+and stats are not raised: the TGTF keeps them.
+\end{txt}
+\begin{txt}(305.8,320)
+Lowering (A8) writes a build product, marked
+TNTF\_lowered with the canonical hash. TNTF to
+TGTF to TNTF keeps the Graph's canonical form,
+unless the file uses field references, promoted
+parameters or freezes (a 0.1 limit). Layout and
+Morph networks are lost (argued, not run).
+\end{txt}
+\begin{txt}(305.8,403)
+Importing today's files (A6, A9) must keep the
+counts of distilgpt2, the M1 gate: 385 operations,
+475 tensors, 13 defs, 85 instances, 82 bindings,
+and the stack × 6 as one repeat.
+\end{txt}
+\begin{txt}(305.8,460)
+Open checks the DOC rules, infers the network on
+screen and draws; no weight byte is read. Save
+writes changed parts canonically and atomically,
+and never writes weights, captures or a library.
+\end{txt}
+\begin{txt}(305.8,517)
+Versions are MAJOR.MINOR: a higher MAJOR is
+rejected, a higher MINOR opens read-only with
+TN-READONLY. Unknown keys and extensions stay.
+\end{txt}
+
+%% =====================================================================
+%%  BOTTOM: validation (15) | security (18.6)
+%% =====================================================================
+\begin{txt}[size=12.36,font=\bfseries](24,582)
+validation
+\end{txt}
+\begin{txt}(20.8,597)
+66 rules. A file failing one at level E breaks the
+format: it may be shown read-only, never edited.
+Level P, an unfinished network, opens, and lowering
+and cooking wait for it. Per family, (n) at P:
+\end{txt}
+\begin{txt}[size=8.24,skip=10.6](24,656)
+DOC 5
+NOD 7 (1)
+TEL 2 (1)
+\end{txt}
+\begin{txt}[size=8.24,skip=10.6](77,656)
+SRC 5 (3)
+NET 6
+LAY 4
+\end{txt}
+\begin{txt}[size=8.24,skip=10.6](130,656)
+AX 4
+DEF 10
+DRV 3 (1)
+\end{txt}
+\begin{txt}[size=8.24,skip=10.6](183,656)
+TYP 6 (5)
+MOR 6
+LIB 2 (1)
+\end{txt}
+\begin{txt}[size=8.24,skip=10.6](236,656)
+REG 2
+REF 3 (1)
+JRN 1 (1)
+\end{txt}
+\begin{txt}[size=8.24,skip=10.6,font=\ttfamily](24,697)
+W-01
+W-02
+W-03
+W-04
+W-05
+W-06
+W-07
+\end{txt}
+\begin{txt}[size=8.24,skip=10.6](52,697)
+the root or a part is above 8 MB
+not in canonical serialization
+a glyph not unique or joined, a TEL word
+an opaque or foreign node
+a derived recipe differs from the current
+a def without users, an unchecked pin
+a source without sha256
+\end{txt}
+
+\begin{txt}[size=12.36,font=\bfseries](309.6,582)
+security
+\end{txt}
+\begin{txt}(305.8,597)
+TNTF keeps TGTF's policy and adds the threats a
+recipe format brings:
+\end{txt}
+\begin{txt}[size=8.24,skip=10.6](309.6,625)
+code in weights
+code in the manifest
+a hostile library
+path traversal
+network requests
+forged offsets
+expansion bombs
+arithmetic overflow
+unbounded walks
+tampering
+misattributed values
+\end{txt}
+\begin{txt}[size=8.24,skip=10.6](404,625)
+safetensors only, no pickle
+nothing runs; fixed grammars parse
+pinned by hash; core names reserved
+no .. segment, no absolute path
+allowed origins only; ssh per host
+ranges checked against the header
+no eager expansion; depth capped
+checked 64-bit math (E-DOC-03)
+bypass 64, references 6, no cycles
+sha256 on sources, parts, libraries
+evaluator and recipe on each result
+\end{txt}
+\begin{txt}(305.8,754)
+No field is evaluated as code (R14).
+\end{txt}
+
+\end{refpage}

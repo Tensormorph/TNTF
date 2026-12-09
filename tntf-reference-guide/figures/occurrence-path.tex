@@ -1,0 +1,26 @@
+%% ---------------------------------------------------------------------
+%%  occurrence-path (page 3, left column): how an occurrence {at, node}
+%%  is read (3.3), on the example of 17.2: {"at": [[3, 1], 32],
+%%  "node": 20} is member 1 of repeat 3 "blocks" (whose body is network
+%%  2), then instance 32 "ln_1" (whose body is network 1), then body
+%%  node 20 "normalized".  Its path is /blocks/1/ln_1/normalized and its
+%%  flat name N1_1.normalized (17.2).  The example of 3.3 is on page 1.
+%% ---------------------------------------------------------------------
+\begin{scope}
+  \newcommand\step[5]{% {x0}{y0}{x1}{y1}{label}
+    \filldraw[fill=white,draw=black!55,line width=0.8bp,rounded corners=3bp]
+      (#1,#2) rectangle (#3,#4);
+    \node[lbl,anchor=base west] at (#1+4,#2+10) {#5};}
+  % the demo occurrence as nested scopes
+  \step{22}{688}{290}{770}{network 0, the root}
+  \filldraw[fill=cNetworkSub,draw=black!55,line width=0.8bp,rounded corners=3bp]
+    (30,703) rectangle (282,763);
+  \node[lbl,anchor=base west] at (34,713) {\code{[3, 1]} member 1 of \code{blocks}: network 2};
+  \filldraw[fill=cDefSub,draw=black!55,line width=0.8bp,rounded corners=3bp]
+    (38,718) rectangle (274,756);
+  \node[lbl,anchor=base west] at (42,728) {\code{32} instance \code{ln\_1}: network 1};
+  \filldraw[fill=catArith,draw=black!65,line width=0.6bp,rounded corners=1.5bp]
+    (46,734) rectangle (130,747);
+  \node[mlbl,anchor=base] at (88,743.4) {20 normalized};
+  \node[glbl,anchor=base west] at (138,743.4) {= N1\_1.normalized};
+\end{scope}
